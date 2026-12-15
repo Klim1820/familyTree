@@ -1,0 +1,3421 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Родове Дерево</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment-light: #f6f0e4;
+      --parchment-mid: #ebe1ce;
+      --parchment-dark: #dfd1b8;
+      --oak-dark: #23170d;
+      --oak-mid: #3e2817;
+      --brass-light: #e5c377;
+      --brass-mid: #b88c3e;
+      --brass-dark: #6e4e1a;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #291e14;
+      background-color: var(--parchment-light);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 251, 240, 0.9) 0%, rgba(235, 225, 206, 0.55) 55%, rgba(208, 191, 162, 0.78) 100%),
+        repeating-linear-gradient(0deg, rgba(84, 62, 38, 0.025) 0px, rgba(84, 62, 38, 0.025) 1px, transparent 1px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(84, 62, 38, 0.02) 0px, rgba(84, 62, 38, 0.02) 1px, transparent 1px, transparent 4px);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.theme-night {
+      color: #f4ead7;
+      background-color: #101511;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(53, 84, 58, 0.24) 0%, rgba(16, 21, 17, 0.92) 60%, #0a0d0b 100%),
+        none;
+    }
+
+    body.theme-night header {
+      background-color: rgba(20, 25, 21, 0.95) !important;
+      border-color: #5a4628 !important;
+    }
+
+    body.theme-night .bg-\[\#fcf8f0\]\/80,
+    body.theme-night .bg-\[\#fcf8f0\]\/90,
+    body.theme-night .bg-\[\#fcf8f0\],
+    body.theme-night .bg-\[\#f3ead8\],
+    body.theme-night .bg-\[\#f7f0e2\],
+    body.theme-night .bg-\[\#efe6d5\],
+    body.theme-night .bg-\[\#efe6d5\]\/90,
+    body.theme-night .bg-\[\#fbf6ec\]\/95,
+    body.theme-night .bg-\[\#fbf6ec\] {
+      background-color: #1c221d !important;
+      color: #f4ead7 !important;
+      border-color: #6f5630 !important;
+    }
+
+    body.theme-night .feature-card,
+    body.theme-night .codex-banner,
+    body.theme-night .gen-plaque,
+    body.theme-night .story-quote-card {
+      background: linear-gradient(180deg, rgba(28, 34, 29, 0.97) 0%, rgba(19, 24, 20, 0.97) 100%);
+      color: #f4ead7;
+      border-color: #7b5f35;
+    }
+
+    body.theme-night .definition-banner {
+      background: linear-gradient(135deg, #1a221c 0%, #131914 100%);
+      border-color: #5e4827;
+    }
+
+    body.theme-night .landing-nav-tab {
+      color: #cbb896;
+    }
+
+    body.theme-night .landing-nav-tab:hover,
+    body.theme-night .landing-nav-tab.active {
+      color: #fff6e3;
+    }
+
+    body.theme-night h1,
+    body.theme-night h2,
+    body.theme-night h3,
+    body.theme-night h4,
+    body.theme-night p,
+    body.theme-night span,
+    body.theme-night label,
+    body.theme-night strong,
+    body.theme-night button {
+      color: inherit;
+    }
+
+    body.theme-night input,
+    body.theme-night textarea,
+    body.theme-night select {
+      background-color: #131814 !important;
+      color: #f4ead7 !important;
+      border-color: #6f5630 !important;
+    }
+
+    .font-serif-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .sun-beam {
+      position: fixed;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 980px;
+      height: 540px;
+      background: radial-gradient(ellipse at 50% 15%, rgba(255, 243, 205, 0.7) 0%, rgba(255, 243, 205, 0.16) 48%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes floatLeaf {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(5deg); }
+    }
+
+    .ambient-leaf {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.14;
+      animation: floatLeaf 7s ease-in-out infinite;
+    }
+
+    .botanical-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      max-width: 680px;
+      margin: 0 auto;
+      color: #8d6c37;
+      font-size: 13px;
+    }
+
+    .botanical-divider::before,
+    .botanical-divider::after {
+      content: '';
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, #bfa477, transparent);
+    }
+
+    .landing-nav-tab {
+      position: relative;
+      padding: 14px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #695236;
+      transition: color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .landing-nav-tab:hover,
+    .landing-nav-tab.active {
+      color: #24180d;
+    }
+
+    .landing-nav-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background-color: #234229;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .feature-card,
+    .story-quote-card {
+      background: linear-gradient(180deg, rgba(252, 248, 240, 0.95) 0%, rgba(242, 233, 216, 0.9) 100%);
+      border: 1.5px solid #cbb48b;
+      box-shadow: 0 10px 26px rgba(36, 24, 13, 0.07);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .feature-card:hover,
+    .story-quote-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(36, 24, 13, 0.12);
+    }
+
+    .step-roman {
+      background: linear-gradient(145deg, #f3d794 0%, #b88938 55%, #6d4c18 100%);
+      color: #24170c;
+      border: 1.5px solid #493112;
+      box-shadow: 0 6px 14px rgba(36, 24, 13, 0.18);
+    }
+
+    .definition-banner {
+      background: linear-gradient(135deg, #efe5cf 0%, #e4d6b8 55%, #dccaa4 100%);
+      border-top: 1px solid #cbb48b;
+      border-bottom: 1px solid #cbb48b;
+    }
+
+    .codex-banner {
+      background: linear-gradient(180deg, rgba(252, 248, 240, 0.96) 0%, rgba(238, 227, 206, 0.92) 100%);
+      border: 1.5px solid #b59763;
+      box-shadow: 0 10px 24px rgba(36, 24, 13, 0.1);
+    }
+
+    .tree-viewport {
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overscroll-behavior: contain;
+    }
+
+    .tree-viewport.is-panning {
+      cursor: grabbing;
+    }
+
+    .tree-canvas {
+      position: relative;
+      transform-origin: top center;
+      transition: transform 0.14s ease-out;
+      will-change: transform;
+      touch-action: none;
+    }
+
+    .tree-viewport.is-panning .tree-canvas {
+      transition: none;
+    }
+
+    .tree-stage {
+      position: relative;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 12px 0;
+    }
+
+    @media (min-width: 640px) {
+      .tree-stage {
+        padding: 28px 24px 0;
+      }
+    }
+
+    .oak-canopy {
+      position: relative;
+      padding: 40px 18px 54px;
+      border-radius: 36px 36px 44% 44%;
+      background:
+        radial-gradient(circle at 24% 20%, rgba(92, 138, 86, 0.45) 0%, transparent 32%),
+        radial-gradient(circle at 76% 22%, rgba(86, 130, 82, 0.4) 0%, transparent 34%),
+        radial-gradient(circle at 50% 14%, rgba(126, 168, 108, 0.35) 0%, transparent 36%),
+        radial-gradient(ellipse at 50% 52%, #2c4e32 0%, #1d3823 58%, #102215 100%);
+      box-shadow:
+        inset 0 24px 48px rgba(164, 198, 138, 0.18),
+        inset 0 -46px 72px rgba(7, 18, 10, 0.78),
+        0 32px 64px rgba(24, 34, 20, 0.38);
+      border: 2px solid rgba(22, 42, 26, 0.85);
+      z-index: 2;
+    }
+
+    @media (min-width: 640px) {
+      .oak-canopy {
+        padding: 64px 44px 78px;
+        border-radius: 50% 50% 44% 44% / 40% 40% 46% 46%;
+      }
+    }
+
+    .oak-canopy::before {
+      content: '';
+      position: absolute;
+      inset: -14px;
+      border-radius: inherit;
+      background:
+        radial-gradient(circle at 10% 38%, #1c3621 0 64px, transparent 66px),
+        radial-gradient(circle at 90% 38%, #18301d 0 68px, transparent 70px),
+        radial-gradient(circle at 22% 13%, #25462b 0 64px, transparent 66px),
+        radial-gradient(circle at 78% 13%, #214027 0 64px, transparent 66px),
+        radial-gradient(circle at 50% 3%, #2d5333 0 68px, transparent 70px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .canopy-foliage-texture {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-image:
+        radial-gradient(circle at 18% 34%, rgba(145, 182, 118, 0.14) 0 18px, transparent 20px),
+        radial-gradient(circle at 82% 30%, rgba(145, 182, 118, 0.12) 0 22px, transparent 24px),
+        radial-gradient(circle at 36% 18%, rgba(164, 198, 134, 0.14) 0 16px, transparent 18px),
+        radial-gradient(circle at 64% 20%, rgba(164, 198, 134, 0.12) 0 20px, transparent 22px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #branchesSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    #generationsContainer {
+      position: relative;
+      z-index: 10;
+    }
+
+    .trunk-section {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: -52px;
+      z-index: 1;
+    }
+
+    @media (min-width: 640px) {
+      .trunk-section {
+        margin-top: -64px;
+      }
+    }
+
+    .root-brass-plaque {
+      background: linear-gradient(180deg, #fbf3df 0%, #dec07c 100%);
+      border: 1.5px solid #6d4c18;
+      color: #24170c !important;
+      box-shadow: 0 6px 16px rgba(10, 18, 10, 0.45);
+    }
+
+    .earth-mound {
+      width: 100%;
+      max-width: 860px;
+      height: 64px;
+      margin-top: -20px;
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      background: radial-gradient(ellipse at 50% 18%, #4b5d36 0%, #344324 55%, #232e18 100%);
+      box-shadow:
+        inset 0 8px 18px rgba(154, 174, 114, 0.25),
+        0 -6px 24px rgba(34, 46, 22, 0.25);
+      border-top: 2px solid #596d40;
+      position: relative;
+      z-index: 0;
+    }
+
+    .gen-plaque {
+      background: linear-gradient(180deg, #fbf6ec 0%, #ede2cd 100%);
+      border: 1.5px solid #9d7a43;
+      color: #2b1d10;
+      box-shadow:
+        0 4px 12px rgba(12, 22, 12, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .medallion-node {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, opacity 0.2s ease;
+      position: relative;
+      z-index: 12;
+    }
+
+    .medallion-node:hover {
+      transform: translateY(-5px) scale(1.04);
+      z-index: 30;
+    }
+
+    .lineage-dimmed {
+      opacity: 0.42;
+    }
+
+    .lineage-active {
+      outline: 3px solid #f3d794;
+      box-shadow: 0 0 22px rgba(243, 215, 148, 0.8) !important;
+    }
+
+    .engraved-medallion {
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255, 248, 232, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, #4d3420 0%, #332113 72%, #22150b 100%);
+      border: 3px solid var(--brass-mid);
+      box-shadow:
+        0 0 0 2px #26180c,
+        inset 0 2px 6px rgba(255, 230, 175, 0.25),
+        inset 0 -8px 16px rgba(10, 6, 3, 0.7),
+        0 14px 24px rgba(8, 16, 9, 0.55);
+      color: #f7eedc !important;
+    }
+
+    .engraved-medallion::after {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(229, 195, 119, 0.45);
+      pointer-events: none;
+    }
+
+    .portrait-medallion {
+      background: linear-gradient(145deg, #f3d794 0%, #b88938 48%, #6d4c18 100%);
+      padding: 4px;
+      border: 1.5px solid #3c270b;
+      box-shadow:
+        0 0 0 2px rgba(24, 15, 7, 0.75),
+        0 14px 26px rgba(8, 16, 9, 0.58);
+    }
+
+    .nameplate-tag {
+      background: linear-gradient(180deg, #fcf8f0 0%, #eadcc3 100%);
+      border: 1px solid #9c7942;
+      color: #291b0e !important;
+      box-shadow: 0 4px 10px rgba(10, 18, 10, 0.48);
+    }
+
+    .highlight-pulse {
+      outline: 4px solid #eab308;
+      box-shadow: 0 0 28px rgba(234, 179, 8, 0.85) !important;
+      transform: scale(1.06);
+    }
+
+    .dropzone-active {
+      border-color: #8c6628 !important;
+      background-color: #f9f3e6 !important;
+    }
+
+    @media print {
+      header, #genControlsBar, #archiveSectionsTabs, #archiveSectionsContent, #livingMemoriesSection, footer, #minimapBox, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+      }
+      #workspaceSection, #treeViewport, #treeCanvas, #treeStage {
+        display: block !important;
+        overflow: visible !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sun-beam"></div>
+
+  <svg class="ambient-leaf top-24 left-6 w-14 h-14 text-[#2e5435]" style="animation-delay:0s" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+    <path d="M32 6c4 7 10 9 15 6-2 6 1 12 7 15-6 3-8 9-5 15-6-2-12 1-14 7-3-5-9-6-13-2-4-4-10-3-13 2-2-6-8-9-14-7 3-6 1-12-5-15 6-3 9-9 7-15 5 3 11 1 15-6z"/>
+  </svg>
+  <svg class="ambient-leaf top-60 right-8 w-16 h-16 text-[#6e4e1a]" style="animation-delay:2.4s" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+    <path d="M32 6c4 7 10 9 15 6-2 6 1 12 7 15-6 3-8 9-5 15-6-2-12 1-14 7-3-5-9-6-13-2-4-4-10-3-13 2-2-6-8-9-14-7 3-6 1-12-5-15 6-3 9-9 7-15 5 3 11 1 15-6z"/>
+  </svg>
+
+  <header class="sticky top-0 z-40 bg-[#f8f2e7]/92 backdrop-blur-md border-b border-[#cbb692] shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="showLandingPage()" class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-[#2b4c31] to-[#172c1b] border border-[#9e7c44] flex items-center justify-center shadow text-[#f3dfb6] hover:scale-105 transition" title="На вітальну сторінку">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 21v-7m0 0c-3.5 0-6-2.2-6-5.5 0-2.1 1.4-4 3.5-4.8C10.2 2.6 11 2 12 2s1.8.6 2.5 1.7c2.1.8 3.5 2.7 3.5 4.8 0 3.3-2.5 5.5-6 5.5z" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9 21h6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="min-w-0">
+          <h1 id="siteTitle" class="font-serif-title text-xl sm:text-2xl font-bold text-[#24180d] tracking-tight leading-none truncate">Родове Дерево</h1>
+          <p id="userStatusText" class="text-xs text-[#695236] mt-0.5 truncate">Завантаження...</p>
+        </div>
+      </div>
+
+      <div id="workspaceSearchWrap" class="hidden flex items-center gap-2 w-full sm:w-auto sm:flex-1 max-w-xs order-3 sm:order-none">
+        <input id="searchInput" type="text" placeholder="Пошук за ім'ям або роллю..."
+          class="w-full px-3.5 py-1.5 text-sm border border-[#bfa77f] rounded-lg bg-[#fffdf9] text-[#291e14] placeholder-[#8c765a] focus:outline-none focus:ring-2 focus:ring-[#8c6628]" />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <span id="syncBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#e6efe6] text-[#214528] border border-[#9ab89e] hidden">
+          ☁️ Збережено
+        </span>
+
+        <button type="button" onclick="toggleTheme()" id="themeToggleBtn"
+          class="px-2.5 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#382716] rounded-lg border border-[#c4ae88] transition" title="Нічний дуб / Пергамент">
+          🌙
+        </button>
+
+        <button type="button" onclick="openCipherModal()"
+          class="px-2.5 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#382716] rounded-lg border border-[#c4ae88] transition" title="Шифр та приватність дерева">
+          🔐 Шифр
+        </button>
+
+        <button id="aboutLandingBtn" type="button" onclick="showLandingPage()"
+          class="hidden px-3 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#382716] rounded-lg border border-[#c4ae88] transition">
+          Про проєкт
+        </button>
+
+        <button id="backToTreeBtn" type="button" onclick="enterTreeWorkspace()"
+          class="px-3.5 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#24180d] rounded-lg border border-[#b59763] transition">
+          Перейти до дерева →
+        </button>
+
+        <div id="workspaceToolsWrap" class="hidden flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="flex items-center bg-[#efe6d5] border border-[#c4ae88] rounded-lg overflow-hidden text-sm text-[#382716]">
+            <button onclick="changeZoom(-0.1)" class="px-2 py-1 hover:bg-[#e2d4ba] font-bold" title="Зменшити">−</button>
+            <button onclick="resetView()" id="zoomLabel" class="px-2 py-1 hover:bg-[#e2d4ba] text-xs font-semibold" title="Скинути масштаб і позицію">100%</button>
+            <button onclick="changeZoom(0.1)" class="px-2 py-1 hover:bg-[#e2d4ba] font-bold" title="Збільшити">+</button>
+          </div>
+
+          <button onclick="window.print()" class="px-2.5 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#382716] rounded-lg border border-[#c4ae88] transition" title="Друк / Зберегти в PDF">
+            🖨️ PDF
+          </button>
+
+          <button onclick="openInviteModal()" class="px-2.5 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#382716] rounded-lg border border-[#c4ae88] transition">
+            💌 Запросити
+          </button>
+
+          <button onclick="exportJSON()" class="px-2.5 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#382716] rounded-lg border border-[#c4ae88] transition">
+            ⬇ Експорт
+          </button>
+          <label class="px-2.5 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#382716] rounded-lg border border-[#c4ae88] cursor-pointer transition">
+            ⬆ Імпорт
+            <input type="file" id="importInput" accept=".json" class="hidden" onchange="importJSON(event)" />
+          </label>
+        </div>
+
+        <button id="authBtn" onclick="openAuthModal()" class="px-3 py-1.5 text-xs font-semibold bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] rounded-lg shadow-sm transition">
+          Увійти / Реєстрація
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ВІТАЛЬНА СТОРІНКА ДЛЯ ГОСТЕЙ ==================== -->
+  <section id="landingSection" class="relative z-10 pb-16">
+    <div class="bg-[#fcf8f0]/80 border-b border-[#d4c2a3]">
+      <div class="max-w-5xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4">
+        <nav class="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <button type="button" id="navTabWhy" onclick="switchLandingTab('why')" class="landing-nav-tab active">
+            Навіщо вести родове дерево?
+          </button>
+          <button type="button" id="navTabHow" onclick="switchLandingTab('how')" class="landing-nav-tab">
+            Як це працює
+          </button>
+          <button type="button" id="navTabArchive" onclick="switchLandingTab('archive')" class="landing-nav-tab">
+            Спільний архів родини
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-2 py-2 text-xs text-[#695236]">
+          <span>Поділитися:</span>
+          <button type="button" onclick="copyShareLink()"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#efe6d5] hover:bg-[#e2d4ba] border border-[#c4ae88] text-[#291e14] font-semibold transition">
+            <span>🔗</span>
+            <span id="copyLinkLabel">Копіювати посилання</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 pt-12 pb-8 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#efe6d5] border border-[#c4ae88] text-xs font-semibold text-[#5c4830] mb-5">
+        <span>🌿</span>
+        <span>Сімейний онлайн-архів поколінь</span>
+      </div>
+
+      <h2 id="landingHeroTitle" class="font-serif-title text-4xl sm:text-5xl md:text-[54px] font-bold text-[#24180d] leading-[1.12] tracking-tight">
+        Збережіть історію вашого роду<br class="hidden sm:inline" /> в одному місці
+      </h2>
+
+      <p id="landingHeroSubtitle" class="mt-5 text-base sm:text-lg text-[#5c4830] max-w-2xl mx-auto leading-relaxed">
+        Від перших спогадів до майбутніх поколінь — створюйте живе родове дерево, додавайте світлини та об’єднуйте близьких навколо спільної пам’яті.
+      </p>
+
+      <div id="landingLiveStats" class="mt-6 inline-flex flex-wrap items-center justify-center gap-4 px-5 py-2.5 rounded-2xl bg-[#fcf8f0]/90 border border-[#cbb48b] text-xs text-[#3b2916] shadow-sm">
+        <span>🌱 Поколінь у схемі: <strong id="statGensCount">2</strong></span>
+        <span class="text-[#b89b6a]">•</span>
+        <span>👤 Осіб у дереві: <strong id="statMembersCount">4</strong></span>
+        <span class="text-[#b89b6a]">•</span>
+        <span>📖 Збережених історій: <strong id="statStoriesCount">1</strong></span>
+      </div>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+        <button type="button" onclick="openAuthModal('personal')"
+          class="px-6 py-3 text-sm font-semibold bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] rounded-xl shadow-md transition hover:-translate-y-0.5">
+          Створити своє дерево
+        </button>
+        <button type="button" onclick="openAuthModal('family')"
+          class="px-6 py-3 text-sm font-semibold bg-[#3e2817] hover:bg-[#2a1b0f] text-[#f9f2e4] border border-[#9e7c44] rounded-xl shadow-md transition hover:-translate-y-0.5">
+          Увійти за шифром родини
+        </button>
+        <button type="button" onclick="openDemoTreePreview()"
+          class="px-5 py-3 text-sm font-semibold bg-[#f3ead8] hover:bg-[#e7d9be] text-[#291e14] border border-[#b59763] rounded-xl shadow-sm transition">
+          🌳 Приклад 4 поколінь
+        </button>
+        <button type="button" onclick="enterTreeWorkspace()"
+          class="px-5 py-3 text-sm font-semibold bg-[#fcf8f0] hover:bg-[#efe6d5] text-[#291e14] border border-[#bfa67a] rounded-xl shadow-sm transition">
+          Спробувати без реєстрації →
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 pt-6 pb-10">
+      <div class="botanical-divider mb-7">
+        <span>❧</span>
+        <span class="font-serif-title text-lg font-bold text-[#3a2715]">Три кроки до сімейного літопису</span>
+        <span>❧</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="feature-card rounded-2xl p-5 flex items-start gap-4">
+          <div class="step-roman w-11 h-11 rounded-xl font-serif-title text-xl font-bold flex items-center justify-center shrink-0">I</div>
+          <div>
+            <h4 class="font-bold text-sm text-[#24180d]">Оберіть простір</h4>
+            <p class="text-xs text-[#52402b] mt-1 leading-relaxed">Почніть у гостьовому режимі, створіть власний хмарний акаунт або увійдіть за родинним шифром.</p>
+          </div>
+        </div>
+        <div class="feature-card rounded-2xl p-5 flex items-start gap-4">
+          <div class="step-roman w-11 h-11 rounded-xl font-serif-title text-xl font-bold flex items-center justify-center shrink-0">II</div>
+          <div>
+            <h4 class="font-bold text-sm text-[#24180d]">Наповніть гілки</h4>
+            <p class="text-xs text-[#52402b] mt-1 leading-relaxed">Додайте рідних, роки життя, цитати, портрети та зв’язки між поколіннями.</p>
+          </div>
+        </div>
+        <div class="feature-card rounded-2xl p-5 flex items-start gap-4">
+          <div class="step-roman w-11 h-11 rounded-xl font-serif-title text-xl font-bold flex items-center justify-center shrink-0">III</div>
+          <div>
+            <h4 class="font-bold text-sm text-[#24180d]">Захистіть і поділіться</h4>
+            <p class="text-xs text-[#52402b] mt-1 leading-relaxed">Задайте свій шифр для доступу рідних або роздрукуйте готовий плакат у PDF.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="landingCardsGrid" class="max-w-5xl mx-auto px-4 pt-2 pb-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <article class="feature-card rounded-2xl p-6 flex flex-col items-start">
+        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-[#355e3c] to-[#1d3823] border-2 border-[#b88c3e] flex items-center justify-center text-[#f3dfb6] shadow mb-5">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 20v-6m0 0c-3.5 0-6-2.2-6-5.5 0-2.1 1.4-4 3.5-4.8C10.2 2.6 11 2 12 2s1.8.6 2.5 1.7c2.1.8 3.5 2.7 3.5 4.8 0 3.3-2.5 5.5-6 5.5z" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M8 20h8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 id="card1Title" class="font-serif-title text-2xl font-bold text-[#24180d] leading-snug">
+          Жива пам'ять поколінь
+        </h3>
+        <p id="card1Text" class="mt-2.5 text-sm text-[#52402b] leading-relaxed">
+          Старі паперові альбоми з часом губляться, а імена прадідусів стираються з пам’яті. Тут кожен родич має власний портрет, дати життя, біографію та архівні світлини, які залишаться доступними для дітей і онуків.
+        </p>
+      </article>
+
+      <article class="feature-card rounded-2xl p-6 flex flex-col items-start">
+        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-[#5a3c22] to-[#332113] border-2 border-[#b88c3e] flex items-center justify-center text-[#f3dfb6] shadow mb-5">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 id="card2Title" class="font-serif-title text-2xl font-bold text-[#24180d] leading-snug">
+          Спільний простір для всієї родини
+        </h3>
+        <p id="card2Text" class="mt-2.5 text-sm text-[#52402b] leading-relaxed">
+          Надішліть рідним одне посилання та шифр доступу — і кожен зможе відкрити дерево зі свого смартфона, переглянути історії близьких або доповнити сімейний архів.
+        </p>
+      </article>
+
+      <article class="feature-card rounded-2xl p-6 flex flex-col items-start">
+        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-[#8c6628] to-[#573d14] border-2 border-[#e5c377] flex items-center justify-center text-[#fcf8f0] shadow mb-5">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="m9 12 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 id="card3Title" class="font-serif-title text-2xl font-bold text-[#24180d] leading-snug">
+          Шифрування та приватність
+        </h3>
+        <p id="card3Text" class="mt-2.5 text-sm text-[#52402b] leading-relaxed">
+          Кожен користувач створює власне дерево у хмарі, може зашифрувати дані своїм ключем та задати власний шифр для доступу родичів.
+        </p>
+      </article>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 pb-12">
+      <div class="botanical-divider mb-7">
+        <span>❧</span>
+        <span class="font-serif-title text-lg font-bold text-[#3a2715]">Сімейні історії в цитатах</span>
+        <span>❧</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <blockquote class="story-quote-card rounded-2xl p-5 flex flex-col justify-between">
+          <p class="text-xs sm:text-sm italic text-[#3b2916] leading-relaxed">
+            «Ми розібрали стару коробку зі світлинами, підписали кожне обличчя й додали історію прадідуся — тепер навіть молодші знають, звідки наш рід».
+          </p>
+          <footer class="mt-4 pt-2.5 border-t border-[#e3d4b8] text-[11px] font-semibold text-[#7c5823]">
+            Історія з архіву · Про старі фотографії
+          </footer>
+        </blockquote>
+
+        <blockquote class="story-quote-card rounded-2xl p-5 flex flex-col justify-between">
+          <p class="text-xs sm:text-sm italic text-[#3b2916] leading-relaxed">
+            «Створили свій родинний шифр і скинули посилання рідним у месенджер: кожен подивився зі свого телефону та дописав спогад у картку».
+          </p>
+          <footer class="mt-4 pt-2.5 border-t border-[#e3d4b8] text-[11px] font-semibold text-[#7c5823]">
+            Доступ для родини · Зв’язок поколінь
+          </footer>
+        </blockquote>
+
+        <blockquote class="story-quote-card rounded-2xl p-5 flex flex-col justify-between">
+          <p class="text-xs sm:text-sm italic text-[#3b2916] leading-relaxed">
+            «Друзі теж створили свої дерева, задали власні шифри для своїх сімей і зберігають історію кожного роду окремо та приватно».
+          </p>
+          <footer class="mt-4 pt-2.5 border-t border-[#e3d4b8] text-[11px] font-semibold text-[#7c5823]">
+            Окремі родові гілки · Приватність
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+
+    <div class="definition-banner py-12 px-4">
+      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7 space-y-4">
+          <h3 class="font-serif-title text-3xl sm:text-4xl font-bold text-[#24180d] leading-tight">
+            Що таке генеалогічне дерево?
+          </h3>
+          <div>
+            <h4 class="text-sm font-bold text-[#3a2715] mb-1">Визначення:</h4>
+            <p class="text-sm sm:text-base text-[#4d3923] leading-relaxed">
+              Генеалогічне дерево — це наочне зображення родинних ліній, включаючи близьких і далеких родичів, засноване на іменах, датах життя, місцях та родинних зв’язках. Воно показує, як пов’язані люди з різних поколінь та які історії вони передали далі.
+            </p>
+          </div>
+          <div id="moreDefinitionBox" class="hidden text-sm text-[#4d3923] bg-[#fcf8f0]/90 border border-[#cbb286] rounded-xl p-4 space-y-2">
+            <p><strong>Чим воно корисне на практиці:</strong> допомагає не загубити родинні гілки, місця походження предків, важливі життєві події та старі фотографії.</p>
+            <p>У цьому проєкті ви можете поєднувати візуальну схему крони дуба, детальні картки кожної людини, хроніку подій, рецепти, реліквії та калькулятор родинних зв'язків.</p>
+          </div>
+          <button type="button" onclick="toggleMoreDefinition()" id="moreDefinitionBtn"
+            class="px-5 py-2.5 text-xs font-semibold bg-[#fcf8f0] hover:bg-[#fffdf9] text-[#291e14] border border-[#8f7141] rounded-lg shadow-sm transition">
+            Читати далі
+          </button>
+        </div>
+
+        <div class="md:col-span-5 flex justify-center">
+          <svg viewBox="0 0 340 270" class="w-full max-w-[340px] h-auto drop-shadow-md" role="img" aria-label="Ілюстрація родини">
+            <ellipse cx="170" cy="244" rx="115" ry="12" fill="#cbb68d" opacity="0.7" />
+            <path d="M 122 118 C 122 104, 146 104, 146 118 L 150 236 L 118 236 Z" fill="#c97a63" stroke="#291b0e" stroke-width="2.2" />
+            <circle cx="134" cy="86" r="16" fill="#f2d6b3" stroke="#291b0e" stroke-width="2.2" />
+            <path d="M 117 82 C 117 65, 151 65, 151 82 C 154 96, 152 110, 147 118 L 143 92 C 141 80, 125 80, 121 94 Z" fill="#2f4832" stroke="#291b0e" stroke-width="2" />
+            <circle cx="156" cy="116" r="11" fill="#f7e1c4" stroke="#291b0e" stroke-width="2" />
+            <path d="M 142 128 C 145 123, 166 123, 169 130 L 166 154 L 144 154 Z" fill="#d69e36" stroke="#291b0e" stroke-width="2" />
+            <path d="M 164 102 C 164 88, 198 88, 198 102 L 202 238 L 162 238 Z" fill="#2d4c34" stroke="#291b0e" stroke-width="2.2" />
+            <circle cx="181" cy="68" r="17" fill="#f2d6b3" stroke="#291b0e" stroke-width="2.2" />
+            <path d="M 164 64 C 164 48, 198 48, 198 64 C 194 56, 168 56, 164 64 Z" fill="#291b0e" />
+            <circle cx="218" cy="126" r="12" fill="#f2d6b3" stroke="#291b0e" stroke-width="2" />
+            <path d="M 206 122 C 206 111, 230 111, 230 122 Z" fill="#3a2515" />
+            <path d="M 208 139 L 228 139 L 238 194 L 198 194 Z" fill="#efe4ce" stroke="#291b0e" stroke-width="2" />
+            <line x1="213" y1="194" x2="213" y2="238" stroke="#291b0e" stroke-width="2.2" />
+            <line x1="223" y1="194" x2="223" y2="238" stroke="#291b0e" stroke-width="2.2" />
+            <circle cx="176" cy="67" r="1.6" fill="#291b0e" />
+            <circle cx="186" cy="67" r="1.6" fill="#291b0e" />
+            <path d="M 177 74 Q 181 78 185 74" stroke="#291b0e" stroke-width="1.8" fill="none" stroke-linecap="round" />
+            <circle cx="130" cy="85" r="1.5" fill="#291b0e" />
+            <circle cx="139" cy="85" r="1.5" fill="#291b0e" />
+            <path d="M 131 92 Q 134.5 95 138 92" stroke="#291b0e" stroke-width="1.6" fill="none" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 pt-14">
+      <div class="text-center mb-8">
+        <h3 class="font-serif-title text-3xl sm:text-4xl font-bold text-[#24180d]">Безпека, конфіденційність та часті запитання</h3>
+        <p class="text-sm text-[#5c4830] mt-2">Як захищені акаунти, шифри та сімейні дані.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="feature-card rounded-2xl p-5">
+          <h4 class="font-bold text-sm text-[#24180d] mb-1.5">Як працює шифр для родичів і друзів?</h4>
+          <p class="text-xs sm:text-sm text-[#52402b] leading-relaxed">
+            Ви задаєте власний родинний шифр і надсилаєте рідним посилання та шифр. Друзі теж створюють свої дерева та задають власні шифри для своїх сімей.
+          </p>
+        </div>
+
+        <div class="feature-card rounded-2xl p-5">
+          <h4 class="font-bold text-sm text-[#24180d] mb-1.5">Як захищені дані у профілі?</h4>
+          <p class="text-xs sm:text-sm text-[#52402b] leading-relaxed">
+            Доступ у хмарі прив'язаний до облікового запису Firebase Auth, а за бажанням у розділі «🔐 Шифр» можна увімкнути AES-GCM шифрування вмісту вашого дерева ключем доступу.
+          </p>
+        </div>
+
+        <div class="feature-card rounded-2xl p-5">
+          <h4 class="font-bold text-sm text-[#24180d] mb-1.5">Як відкрити сайт на телефоні?</h4>
+          <p class="text-xs sm:text-sm text-[#52402b] leading-relaxed">
+            Опублікуйте файл як `index.html` на HTTPS-хостингу та додайте домен у Firebase → Authentication → Settings → Authorized domains — після цього посилання відкриватиметься на будь-якому смартфоні.
+          </p>
+        </div>
+
+        <div class="feature-card rounded-2xl p-5">
+          <h4 class="font-bold text-sm text-[#24180d] mb-1.5">Де зберігається копія дерева?</h4>
+          <p class="text-xs sm:text-sm text-[#52402b] leading-relaxed">
+            У хмарі Firebase (для увійшлих користувачів), у браузері (для гостя) та у файлі `.json` при експорті.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== РОБОЧЕ ПОЛОТНО ТА СІМЕЙНИЙ АРХІВ ==================== -->
+  <div id="workspaceSection" class="hidden pb-20">
+    <div class="max-w-5xl mx-auto px-4 pt-5">
+      <div class="codex-banner rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <p id="codexKicker" class="text-[11px] uppercase tracking-[0.16em] font-bold text-[#8c6628]">Родинний літопис</p>
+          <h2 id="codexTitle" class="font-serif-title text-2xl sm:text-3xl font-bold text-[#24180d] leading-tight">
+            Крона родинної пам’яті
+          </h2>
+          <p id="codexMotto" class="text-xs sm:text-sm text-[#52402b] mt-1">
+            Натисніть на медальйон, щоб відкрити біографію. Перетягуйте полотно мишкою або пальцем.
+          </p>
+        </div>
+        <button id="editCodexBtn" type="button" onclick="editFamilyCodex()"
+          class="self-start sm:self-center shrink-0 px-3.5 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#291e14] border border-[#b59763] rounded-lg transition">
+          ✏️ Підпис архіву
+        </button>
+      </div>
+
+      <div id="familyAlertsBar" class="mt-3 space-y-2"></div>
+    </div>
+
+    <div id="genControlsBar" class="relative z-10 max-w-6xl mx-auto px-4 pt-4 flex flex-wrap items-center justify-center gap-2">
+      <div class="flex items-center bg-[#efe6d5] border border-[#c4ae88] rounded-xl p-1 text-xs font-semibold">
+        <button type="button" id="viewModeTree" onclick="setTreeViewMode('tree')" class="px-2.5 py-1 rounded-lg bg-[#fcf8f0] text-[#24180d] shadow-sm">🌳 Дерево</button>
+        <button type="button" id="viewModeFan" onclick="setTreeViewMode('fan')" class="px-2.5 py-1 rounded-lg text-[#695236]">☀️ Віяло</button>
+        <button type="button" id="viewModeList" onclick="setTreeViewMode('list')" class="px-2.5 py-1 rounded-lg text-[#695236]">📋 Список</button>
+      </div>
+
+      <select id="branchFilterSelect" onchange="renderTree()"
+        class="px-3 py-1.5 text-xs font-semibold bg-[#fbf6ec] border border-[#b89b6a] rounded-xl text-[#2f2012] outline-none">
+        <option value="all">Гілка: Усі родичі</option>
+        <option value="paternal">Гілка: Батьківська лінія</option>
+        <option value="maternal">Гілка: Материнська лінія</option>
+        <option value="milestones">Ювіляри та круглі дати</option>
+      </select>
+
+      <button onclick="addGeneration('top')" class="px-3 py-1.5 text-xs font-semibold bg-[#fbf6ec]/95 hover:bg-[#f2e8d5] text-[#2f2012] border border-[#b89b6a] rounded-xl shadow-sm transition">
+        + Покоління зверху
+      </button>
+      <button onclick="addGeneration('bottom')" class="px-3 py-1.5 text-xs font-semibold bg-[#fbf6ec]/95 hover:bg-[#f2e8d5] text-[#2f2012] border border-[#b89b6a] rounded-xl shadow-sm transition">
+        + Покоління знизу
+      </button>
+    </div>
+
+    <main id="treeViewport" class="tree-viewport relative z-10 w-full overflow-hidden py-5 px-2 sm:px-4">
+      <div id="treeCanvas" class="tree-canvas">
+        <div id="treeStage" class="tree-stage">
+          <div id="oakCanopy" class="oak-canopy">
+            <div class="canopy-foliage-texture"></div>
+            <svg id="branchesSvg"></svg>
+            <div id="generationsContainer" class="flex flex-col gap-12 sm:gap-16"></div>
+          </div>
+
+          <div class="trunk-section">
+            <svg id="trunkSvg" viewBox="0 0 460 265" class="w-[280px] sm:w-[440px] h-[185px] sm:h-[240px] drop-shadow-2xl" aria-hidden="true">
+              <defs>
+                <linearGradient id="oakBarkMain" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#1e130a" />
+                  <stop offset="18%" stop-color="#3a2515" />
+                  <stop offset="42%" stop-color="#563821" />
+                  <stop offset="65%" stop-color="#442b18" />
+                  <stop offset="86%" stop-color="#2c1b0e" />
+                  <stop offset="100%" stop-color="#180f08" />
+                </linearGradient>
+                <linearGradient id="oakBarkShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#120b06" stop-opacity="0.78" />
+                  <stop offset="35%" stop-color="#120b06" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#120b06" stop-opacity="0.45" />
+                </linearGradient>
+              </defs>
+
+              <path d="M 142 0
+                       C 155 52, 162 108, 152 158
+                       C 142 196, 102 222, 24 246
+                       C 66 252, 106 244, 140 228
+                       C 128 242, 114 252, 96 258
+                       C 134 256, 162 246, 184 232
+                       C 198 244, 214 252, 230 254
+                       C 246 252, 262 244, 276 232
+                       C 298 246, 326 256, 364 258
+                       C 346 252, 332 242, 320 228
+                       C 354 244, 394 252, 436 246
+                       C 358 222, 318 196, 308 158
+                       C 298 108, 305 52, 318 0 Z"
+                    fill="url(#oakBarkMain)" stroke="#170e07" stroke-width="3.5" stroke-linejoin="round" />
+
+              <path d="M 142 0
+                       C 155 52, 162 108, 152 158
+                       C 142 196, 102 222, 24 246
+                       C 66 252, 106 244, 140 228
+                       C 162 246, 198 254, 230 254
+                       C 262 254, 298 246, 320 228
+                       C 354 244, 394 252, 436 246
+                       C 358 222, 318 196, 308 158
+                       C 298 108, 305 52, 318 0 Z"
+                    fill="url(#oakBarkShadow)" />
+
+              <path d="M 176 8 C 184 68, 180 132, 162 198 C 148 222, 118 236, 78 246" stroke="#1b1109" stroke-width="3.5" fill="none" opacity="0.8" stroke-linecap="round" />
+              <path d="M 205 6 C 202 74, 208 142, 196 214" stroke="#1b1109" stroke-width="3" fill="none" opacity="0.75" stroke-linecap="round" />
+              <path d="M 232 10 C 236 80, 230 148, 234 222" stroke="#170e07" stroke-width="3.5" fill="none" opacity="0.8" stroke-linecap="round" />
+              <path d="M 262 8 C 258 74, 264 142, 274 212" stroke="#1b1109" stroke-width="3" fill="none" opacity="0.75" stroke-linecap="round" />
+              <path d="M 288 12 C 282 70, 286 134, 302 198 C 316 222, 344 236, 384 246" stroke="#1b1109" stroke-width="3.5" fill="none" opacity="0.8" stroke-linecap="round" />
+            </svg>
+
+            <div id="rootBrassPlaque" class="root-brass-plaque relative z-10 -mt-3 px-4 py-1.5 rounded-full text-xs font-serif-title font-bold tracking-wide">
+              Архів роду · Поколінь: 2
+            </div>
+
+            <div class="earth-mound"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="minimapBox" class="hidden fixed bottom-20 right-3 sm:right-5 z-30 w-28 sm:w-36 h-20 sm:h-24 rounded-xl bg-[#fcf8f0]/90 border-2 border-[#b59763] shadow-lg p-2 text-[10px] text-[#3b2916]">
+        <div class="font-bold mb-1 truncate">Міні-карта</div>
+        <div class="relative w-full h-12 sm:h-14 bg-[#e9dec8] rounded border border-[#cbb48b] overflow-hidden">
+          <div id="minimapViewportIndicator" class="w-10 h-6 border-2 border-[#234229] bg-[#234229]/15 rounded-sm transition-transform"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Жива книга спогадів -->
+    <section id="livingMemoriesSection" class="relative z-10 max-w-5xl mx-auto px-4 pt-2 pb-4">
+      <div class="feature-card rounded-2xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#dccaa8] pb-3 mb-4">
+          <div>
+            <h3 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#24180d]">Жива книга спогадів</h3>
+            <p class="text-xs text-[#695236]">Найцікавіші історії, цитати та нотатки рідних із усіх гілок дерева.</p>
+          </div>
+        </div>
+        <div id="livingMemoriesFeed" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Вкладки розділів архіву -->
+    <div id="archiveSectionsTabs" class="relative z-10 max-w-5xl mx-auto px-4 pt-6">
+      <div class="flex flex-wrap gap-2 border-b border-[#cbb48b] pb-3">
+        <button type="button" onclick="switchArchiveSection('timeline')" id="archTabTimeline" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#234229] text-[#f9f2e4]">📅 Хроніка роду</button>
+        <button type="button" onclick="switchArchiveSection('gallery')" id="archTabGallery" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#efe6d5] text-[#382716]">🖼️ Фотогалерея</button>
+        <button type="button" onclick="switchArchiveSection('relics')" id="archTabRelics" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#efe6d5] text-[#382716]">🏺 Реліквії та документи</button>
+        <button type="button" onclick="switchArchiveSection('recipes')" id="archTabRecipes" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#efe6d5] text-[#382716]">🍲 Родинні рецепти</button>
+        <button type="button" onclick="switchArchiveSection('tools')" id="archTabTools" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#efe6d5] text-[#382716]">🧭 Зв'язки, географія та статистика</button>
+      </div>
+    </div>
+
+    <div id="archiveSectionsContent" class="relative z-10 max-w-5xl mx-auto px-4 pt-6 space-y-6">
+      <section id="secTimeline" class="feature-card rounded-2xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#dccaa8] pb-4 mb-5">
+          <div>
+            <h3 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#24180d]">Хроніка роду</h3>
+            <p class="text-xs text-[#695236] mt-0.5">Важливі дати, сімейні події та віхи історії у хронологічному порядку.</p>
+          </div>
+          <button id="addTimelineEventBtn" type="button" onclick="addTimelineEvent()"
+            class="px-4 py-2 text-xs font-semibold bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] rounded-lg shadow transition">
+            + Додати подію
+          </button>
+        </div>
+        <div id="timelineList" class="space-y-3"></div>
+      </section>
+
+      <section id="secGallery" class="feature-card rounded-2xl p-6 hidden">
+        <h3 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#24180d] mb-4">Сімейна фотогалерея</h3>
+        <div id="albumGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+      </section>
+
+      <section id="secRelics" class="feature-card rounded-2xl p-6 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#dccaa8] pb-4 mb-5">
+          <div>
+            <h3 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#24180d]">Сімейні реліквії та документи</h3>
+            <p class="text-xs text-[#695236] mt-0.5">Старі листи, свідоцтва, нагороди та пам'ятні речі родини.</p>
+          </div>
+          <button type="button" onclick="addRelicItem()" class="px-4 py-2 text-xs font-semibold bg-[#234229] text-[#f9f2e4] rounded-lg">+ Додати реліквію</button>
+        </div>
+        <div id="relicsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="secRecipes" class="feature-card rounded-2xl p-6 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#dccaa8] pb-4 mb-5">
+          <div>
+            <h3 class="font-serif-title text-2xl sm:text-3xl font-bold text-[#24180d]">Родинні рецепти та традиції</h3>
+            <p class="text-xs text-[#695236] mt-0.5">Фірмові сімейні страви та традиції, що передаються з покоління в покоління.</p>
+          </div>
+          <button type="button" onclick="addRecipeItem()" class="px-4 py-2 text-xs font-semibold bg-[#234229] text-[#f9f2e4] rounded-lg">+ Додати рецепт</button>
+        </div>
+        <div id="recipesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <section id="secTools" class="space-y-6 hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="feature-card rounded-2xl p-6 space-y-3">
+            <h4 class="font-serif-title text-2xl font-bold text-[#24180d]">Калькулятор родинних зв'язків</h4>
+            <p class="text-xs text-[#5c4830]">Оберіть двох людей у дереві, щоб визначити зв'язок і шлях між ними.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="relPersonA" class="px-3 py-2 text-xs bg-white border border-[#c7b28e] rounded-lg text-[#291e14]"></select>
+              <select id="relPersonB" class="px-3 py-2 text-xs bg-white border border-[#c7b28e] rounded-lg text-[#291e14]"></select>
+            </div>
+            <button type="button" onclick="calculateRelationship()" class="px-4 py-2 text-xs font-semibold bg-[#234229] text-[#f9f2e4] rounded-lg">Визначити зв'язок</button>
+            <div id="relationshipResult" class="text-xs sm:text-sm font-medium text-[#24180d] bg-[#f7f0e2] border border-[#e3d4b8] rounded-xl p-3"></div>
+          </div>
+
+          <div class="feature-card rounded-2xl p-6 space-y-3">
+            <h4 class="font-serif-title text-2xl font-bold text-[#24180d]">Портрет поруч</h4>
+            <p class="text-xs text-[#5c4830]">Порівняйте риси родичів із різних поколінь на одному екрані.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="cmpPerson1" onchange="renderComparePortraits()" class="px-2.5 py-1.5 text-xs bg-white border border-[#c7b28e] rounded-lg text-[#291e14]"></select>
+              <select id="cmpPerson2" onchange="renderComparePortraits()" class="px-2.5 py-1.5 text-xs bg-white border border-[#c7b28e] rounded-lg text-[#291e14]"></select>
+            </div>
+            <div id="comparePortraitsBox" class="grid grid-cols-2 gap-3 pt-1"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="feature-card rounded-2xl p-5">
+            <h4 class="font-serif-title text-xl font-bold text-[#24180d] mb-2">Статистика родини</h4>
+            <div id="familyStatsBox" class="text-xs space-y-1.5 text-[#4d3923]"></div>
+          </div>
+
+          <div class="feature-card rounded-2xl p-5">
+            <h4 class="font-serif-title text-xl font-bold text-[#24180d] mb-2">Географія роду</h4>
+            <div id="familyGeoBox" class="text-xs space-y-1.5 text-[#4d3923]"></div>
+          </div>
+
+          <div class="feature-card rounded-2xl p-5">
+            <h4 class="font-serif-title text-xl font-bold text-[#24180d] mb-2">Пам'ятні дати та іменини</h4>
+            <div id="familyBirthdaysBox" class="text-xs space-y-1.5 text-[#4d3923]"></div>
+          </div>
+        </div>
+
+        <div class="feature-card rounded-2xl p-6">
+          <h4 class="font-serif-title text-2xl font-bold text-[#24180d] mb-3">Історія останніх змін</h4>
+          <div id="activityLogBox" class="space-y-1.5 text-xs text-[#52402b]"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Футер та кнопка "Вгору" -->
+  <footer class="relative z-10 bg-[#efe6d5]/90 border-t border-[#cbb48b] py-8 px-4 text-xs text-[#52402b]">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <p class="font-serif-title text-lg font-bold text-[#24180d]">Родове Дерево</p>
+        <p class="text-[11px] text-[#695236]">Сімейний онлайн-архів поколінь, спогадів і родинних традицій.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button type="button" onclick="showLandingPage()" class="hover:underline font-semibold">Головна</button>
+        <button type="button" onclick="enterTreeWorkspace()" class="hover:underline font-semibold">Дерево</button>
+        <button type="button" onclick="openCipherModal()" class="hover:underline font-semibold">Шифр</button>
+        <button type="button" onclick="openAuthModal()" class="hover:underline font-semibold">Акаунт</button>
+        <a href="#" class="px-3.5 py-1.5 rounded-lg bg-[#234229] text-[#f9f2e4] font-semibold">↑ Вгору</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модальне вікно Шифру та Конфіденційності дерева -->
+  <div id="cipherModal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#fcf8f0] border-2 border-[#b59763] rounded-2xl shadow-2xl max-w-md w-full p-6 text-[#291e14] space-y-4">
+      <div class="flex items-center justify-between border-b border-[#dccaa8] pb-3">
+        <h3 class="font-serif-title text-2xl font-bold text-[#24180d]">Шифр та приватність</h3>
+        <button onclick="closeCipherModal()" class="text-[#7c6648] text-2xl leading-none">&times;</button>
+      </div>
+
+      <p class="text-xs text-[#52402b] leading-relaxed">
+        Задайте особистий шифр (ключ) для свого дерева. Ви зможете передати цей шифр родичам, щоб вони відкривали ваш архів, а друзі можуть задати власний шифр для своїх родинних дерев.
+      </p>
+
+      <div>
+        <label class="block text-xs font-semibold text-[#5c4830] mb-1">Власний шифр доступу до цього дерева</label>
+        <input id="customTreeCipherInput" type="password" placeholder="Наприклад: Klymenko2026 або свій шифр..."
+          class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+      </div>
+
+      <label class="flex items-center gap-2 text-xs font-semibold text-[#291e14] cursor-pointer">
+        <input id="encryptPayloadToggle" type="checkbox" class="rounded" />
+        <span>Шифрувати вміст дерева за цим ключем (AES-GCM)</span>
+      </label>
+
+      <div id="cipherStatusMsg" class="text-xs text-[#234229] bg-[#f3ead8] border border-[#c7ae82] rounded-xl p-3"></div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#dccaa8]">
+        <button type="button" onclick="closeCipherModal()" class="px-4 py-2 text-xs font-semibold bg-[#efe6d5] rounded-lg">Скасувати</button>
+        <button type="button" onclick="saveCipherSettings()" class="px-4 py-2 text-xs font-semibold bg-[#234229] text-[#f9f2e4] rounded-lg">Зберегти шифр</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно перегляду біографії та книги спогадів -->
+  <div id="viewMemberModal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#fcf8f0] border-2 border-[#b59763] rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 text-[#291e14]">
+      <div class="flex items-start justify-between border-b border-[#dccaa8] pb-4 mb-4 gap-3">
+        <div class="flex items-center gap-4">
+          <div id="viewPortraitWrap" class="shrink-0"></div>
+          <div>
+            <div id="viewBadgesRow" class="flex flex-wrap items-center gap-1.5">
+              <span id="viewRole" class="inline-block text-[11px] uppercase tracking-[0.14em] font-bold text-[#8c6628] bg-[#f2e8d5] border border-[#cbb082] px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <h2 id="viewName" class="font-serif-title text-2xl sm:text-3xl font-bold text-[#24180d] leading-tight mt-1"></h2>
+            <p id="viewDates" class="text-xs text-[#695236] mt-0.5"></p>
+          </div>
+        </div>
+        <button onclick="closeViewModal()" class="text-[#7c6648] hover:text-[#24180d] text-2xl leading-none">&times;</button>
+      </div>
+
+      <div class="space-y-4">
+        <div id="viewMetaGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 hidden">
+          <div id="viewBirthplaceBox" class="hidden bg-[#f7f0e2] border border-[#e3d4b8] rounded-xl p-3">
+            <span class="block text-[10px] uppercase tracking-wider font-bold text-[#7c5823]">Місце / край</span>
+            <span id="viewBirthplace" class="text-xs sm:text-sm font-medium text-[#291e14]"></span>
+          </div>
+          <div id="viewOccupationBox" class="hidden bg-[#f7f0e2] border border-[#e3d4b8] rounded-xl p-3">
+            <span class="block text-[10px] uppercase tracking-wider font-bold text-[#7c5823]">Справа життя / факт</span>
+            <span id="viewOccupation" class="text-xs sm:text-sm font-medium text-[#291e14]"></span>
+          </div>
+        </div>
+
+        <blockquote id="viewQuoteBox" class="hidden border-l-4 border-[#b88c3e] bg-[#f7f0e2] px-4 py-2.5 rounded-r-xl italic text-sm text-[#3b2916]">
+          «<span id="viewQuote"></span>»
+        </blockquote>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#6e583b] mb-1.5">Історія та спогади</h3>
+          <div id="viewStory" class="text-sm leading-relaxed text-[#2f2012] bg-[#f7f0e2] border border-[#e3d4b8] rounded-xl p-4 whitespace-pre-line"></div>
+        </div>
+
+        <div id="viewGallerySection" class="hidden">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#6e583b] mb-2">Архівні світлини</h3>
+          <div id="viewGalleryGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="border-t border-[#dccaa8] pt-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#6e583b] mb-2">📖 Книга спогадів (примітки рідних)</h3>
+          <div id="memberNotesList" class="space-y-2 mb-3"></div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="noteAuthorInput" type="text" placeholder="Ваше ім'я (напр. Сестра)" class="sm:w-36 px-2.5 py-1.5 text-xs bg-white border border-[#c7b28e] rounded-lg" />
+            <input id="noteTextInput" type="text" placeholder="Додати теплий спогад або факт..." class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-[#c7b28e] rounded-lg" />
+            <button type="button" onclick="addMemberNote()" class="px-3 py-1.5 text-xs font-semibold bg-[#3e2817] text-[#f9f2e4] rounded-lg">Додати</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-5 mt-5 border-t border-[#dccaa8] gap-2">
+        <button type="button" onclick="closeViewModal()" class="px-4 py-2 text-sm font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] rounded-lg">
+          Закрити
+        </button>
+        <button id="editFromViewBtn" type="button" onclick="switchViewToEdit()"
+          class="px-5 py-2 text-sm font-semibold bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] rounded-lg shadow">
+          ✏️ Редагувати
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Перегляд фотографії -->
+  <div id="lightboxModal" onclick="closeLightbox()" class="fixed inset-0 z-[60] hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="max-w-3xl w-full bg-[#24180d] border border-[#b59763] rounded-2xl p-3 text-center shadow-2xl">
+      <img id="lightboxImg" class="max-h-[75vh] mx-auto rounded-xl object-contain" />
+      <p id="lightboxCaption" class="text-xs text-[#f3dfb6] mt-2.5 px-2"></p>
+      <button type="button" onclick="closeLightbox()" class="mt-3 px-4 py-1.5 text-xs font-semibold bg-[#fcf8f0] text-[#24180d] rounded-lg">
+        Закрити
+      </button>
+    </div>
+  </div>
+
+  <!-- Картка-запрошення для родини -->
+  <div id="inviteModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#fcf8f0] border-2 border-[#b59763] rounded-2xl shadow-2xl max-w-md w-full p-6 text-[#291e14] space-y-4">
+      <div class="flex items-center justify-between border-b border-[#dccaa8] pb-3">
+        <h3 class="font-serif-title text-2xl font-bold text-[#24180d]">Запрошення для родини</h3>
+        <button onclick="closeInviteModal()" class="text-[#7c6648] text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-4 rounded-xl bg-[#f7f0e2] border border-[#c7b28e] space-y-2 text-xs">
+        <p class="font-bold text-sm text-[#24180d]">🌿 Родове Дерево</p>
+        <p>Посилання: <span id="inviteUrlText" class="font-mono break-all text-[#234229]"></span></p>
+        <p>Вхід: відкрийте сайт → <strong>Увійти / Реєстрація</strong> → вкладка <strong>Вхід за шифром родини</strong> та введіть ваш родинний шифр.</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="copyInviteText()" class="px-4 py-2 text-xs font-semibold bg-[#234229] text-[#f9f2e4] rounded-lg">Скопіювати запрошення</button>
+        <button type="button" onclick="closeInviteModal()" class="px-4 py-2 text-xs font-semibold bg-[#efe6d5] rounded-lg">Закрити</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальне вікно редагування / додавання члена родини -->
+  <div id="memberModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#fcf8f0] border-2 border-[#b59763] rounded-2xl shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 text-[#291e14]">
+      <div class="flex items-center justify-between border-b border-[#dccaa8] pb-3 mb-4">
+        <h2 id="modalTitle" class="font-serif-title text-2xl font-bold text-[#24180d]">Член родини</h2>
+        <button onclick="closeMemberModal()" class="text-[#7c6648] hover:text-[#24180d] text-2xl leading-none">&times;</button>
+      </div>
+
+      <form id="memberForm" class="space-y-4">
+        <input type="hidden" id="editGenId" />
+        <input type="hidden" id="editMemberId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Роль у сім'ї *</label>
+            <input id="memberRole" type="text" required placeholder="Напр. Я, Мама, Дідусь"
+              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Ім'я та прізвище *</label>
+            <input id="memberName" type="text" required placeholder="Олександр Іванович"
+              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Роки життя / Дата народження</label>
+            <input id="memberDates" type="text" placeholder="Напр. 1954 – дотепер або 1932 – 2015"
+              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Місце народження / проживання</label>
+            <input id="memberBirthplace" type="text" placeholder="Напр. Черкаси / Київ"
+              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Професія / цікавий факт</label>
+            <input id="memberOccupation" type="text" placeholder="Напр. Інженер, майстер на всі руки"
+              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Головна цитата / девіз</label>
+            <input id="memberQuote" type="text" placeholder="Фраза, яку часто повторювали"
+              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-4 text-xs">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="memberDeceased" type="checkbox" class="rounded" />
+            <span>Відзнака світлої пам'яті</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="memberCollapsed" type="checkbox" class="rounded" />
+            <span>Згорнути нащадків</span>
+          </label>
+        </div>
+
+        <div class="bg-[#f7f0e2] border border-[#e3d4b8] rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#3b2916]">Родинні зв'язки (необов'язково)</span>
+            <span class="text-[11px] text-[#6e583b]">Якщо не обрано — зв'язки будуються автоматично</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#5c4830] mb-1">Батьки у дереві</label>
+              <select id="memberParentsSelect" multiple size="3"
+                class="w-full px-2.5 py-1.5 border border-[#c7b28e] bg-white rounded-lg text-xs outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#5c4830] mb-1">Партнер / подружжя</label>
+              <select id="memberSpouseSelect"
+                class="w-full px-2.5 py-1.5 border border-[#c7b28e] bg-white rounded-lg text-xs outline-none"></select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#5c4830] mb-1">Портретне фото (у латунному медальйоні)</label>
+          <div id="mainPhotoDropzone"
+            class="border-2 border-dashed border-[#bfa67a] bg-[#f7f0e2] rounded-xl p-4 text-center cursor-pointer hover:border-[#8c6628] transition">
+            <input type="file" id="mainPhotoInput" accept="image/*" class="hidden" />
+            <div id="mainPhotoPreviewWrap" class="hidden flex flex-col items-center gap-2">
+              <img id="mainPhotoPreview" class="w-24 h-24 rounded-full object-cover border-4 border-[#b88c3e] shadow-md" />
+              <button type="button" onclick="removeMainPhoto(event)" class="text-xs text-red-700 hover:underline">Видалити фото</button>
+            </div>
+            <p id="mainPhotoHint" class="text-xs text-[#6e583b]">Натисни або перетягни портрет сюди (стискається автоматично)</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#5c4830] mb-1">Історія життя / Родинні спогади</label>
+          <textarea id="memberStory" rows="3" placeholder="Напишіть цікаві факти, спогади або біографію..."
+            class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-[#5c4830]">Архівні світлини (до 3 шт.)</label>
+            <label class="text-xs font-semibold text-[#234229] hover:underline cursor-pointer">
+              + Додати світлину
+              <input type="file" id="galleryPhotoInput" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div id="galleryContainer" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-[#dccaa8]">
+          <button type="button" id="deleteMemberBtn" onclick="deleteCurrentMember()"
+            class="px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 rounded-lg hidden">
+            Видалити
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="closeMemberModal()" class="px-4 py-2 text-sm font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] rounded-lg">
+              Скасувати
+            </button>
+            <button type="submit" class="px-5 py-2 text-sm font-semibold bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] rounded-lg shadow">
+              Зберегти
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Модальне вікно акаунту -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#fcf8f0] border-2 border-[#b59763] rounded-2xl shadow-2xl max-w-md w-full p-6 text-[#291e14]">
+      <div class="flex items-center justify-between border-b border-[#dccaa8] pb-3 mb-4">
+        <h2 class="font-serif-title text-2xl font-bold text-[#24180d]">Вхід та акаунти</h2>
+        <button onclick="closeAuthModal()" class="text-[#7c6648] hover:text-[#24180d] text-2xl leading-none">&times;</button>
+      </div>
+
+      <div id="loggedInView" class="hidden space-y-4">
+        <p class="text-sm">Ви увійшли як <strong id="loggedInEmail"></strong>.</p>
+        <p id="editPrivilegeText" class="text-xs text-[#234229]"></p>
+
+        <div id="adminCodeBox" class="hidden space-y-2 pt-2 border-t border-[#dccaa8]">
+          <label class="block text-xs font-semibold text-[#5c4830]">Шифр редагування родини</label>
+          <div class="flex gap-2">
+            <input id="adminEditInput" type="password" placeholder="Введіть шифр редактора..."
+              class="flex-1 px-3 py-1.5 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+            <button type="button" onclick="unlockFamilyEditing()" class="px-3.5 py-1.5 bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] rounded-lg text-xs font-semibold">
+              Розблокувати
+            </button>
+          </div>
+          <p id="adminCodeError" class="text-xs text-red-700 hidden"></p>
+        </div>
+
+        <button onclick="logout()" class="w-full py-2 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg text-sm">
+          Вийти з акаунту
+        </button>
+      </div>
+
+      <div id="authFormsWrapper">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-[#ede3d0] border border-[#cbb692] rounded-xl mb-4 text-xs font-bold">
+          <button type="button" id="tabPersonalBtn" onclick="switchAuthTab('personal')"
+            class="py-2 rounded-lg bg-[#fcf8f0] text-[#24180d] shadow-sm transition">
+            Своє дерево (Email)
+          </button>
+          <button type="button" id="tabFamilyBtn" onclick="switchAuthTab('family')"
+            class="py-2 rounded-lg text-[#695236] hover:text-[#24180d] transition">
+            Вхід за шифром родини
+          </button>
+        </div>
+
+        <form id="authForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Email</label>
+            <input id="authEmail" type="email" required placeholder="example@gmail.com"
+              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Пароль</label>
+            <input id="authPassword" type="password" required minlength="6" placeholder="Мінімум 6 символів"
+              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+          </div>
+          <p id="authError" class="text-xs text-red-700 hidden"></p>
+          <div class="flex gap-2">
+            <button type="button" onclick="handleAuth('login')" class="flex-1 py-2 bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] font-semibold rounded-lg text-sm">
+              Увійти
+            </button>
+            <button type="button" onclick="handleAuth('register')" class="flex-1 py-2 bg-[#3e2817] hover:bg-[#2a1b0f] text-[#f9f2e4] font-semibold rounded-lg text-sm">
+              Створити своє дерево
+            </button>
+          </div>
+          <p class="text-[11px] text-[#6e583b] text-center">
+            Якщо ви вже заповнили дерево в гостьовому режимі — воно збережеться у ваш новий акаунт.
+          </p>
+        </form>
+
+        <form id="familyAuthForm" class="space-y-4 hidden">
+          <div class="p-3 rounded-xl bg-[#f3ead8] border border-[#c7ae82] text-xs text-[#3b2916]">
+            Введіть шифр вашої <strong>родини</strong>, щоб відкрити спільне родинне дерево.
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Шифр доступу родини</label>
+            <input id="familyLocalPassword" type="password" required placeholder="Введіть родинний шифр..."
+              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
+          </div>
+          <p id="familyAuthError" class="text-xs text-red-700 hidden"></p>
+          <button type="button" onclick="handleFamilyLogin()" class="w-full py-2.5 bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] font-semibold rounded-lg text-sm shadow">
+            Увійти в родинне дерево
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAiTY03dm4mc7I3Zztbckpvu-uptxe9MBE",
+      authDomain: "femily-tree.firebaseapp.com",
+      projectId: "femily-tree",
+      storageBucket: "femily-tree.firebasestorage.app",
+      messagingSenderId: "745200183588",
+      appId: "1:745200183588:web:6c662d0c53a1ee49c0ebb1",
+      measurementId: "G-MWX1G02DYV"
+    };
+
+    const FAMILY_CONFIG = {
+      familyName: "Клименко",
+      firebaseEmail: "klymenko.family@gmail.com",
+      firebasePassword: "ChangeMeFirebasePass123!",
+      localFamilyCode: "Klymenko2026",
+      adminEditCode: ""
+    };
+
+    const LANDING_TABS = {
+      why: {
+        title: "Збережіть історію вашого роду<br class='hidden sm:inline' /> в одному місці",
+        subtitle: "Від перших спогадів до майбутніх поколінь — створюйте живе родове дерево, додавайте світлини та об’єднуйте близьких навколо спільної пам’яті.",
+        cards: [
+          {
+            title: "Жива пам'ять поколінь",
+            text: "Старі паперові альбоми з часом губляться, а імена прадідусів стираються з пам’яті. Тут кожен родич має власний портрет, дати життя, біографію та архівні світлини, які залишаться доступними для дітей і онуків."
+          },
+          {
+            title: "Спільний простір для всієї родини",
+            text: "Надішліть рідним одне посилання та шифр доступу — і кожен зможе відкрити дерево зі свого смартфона, переглянути історії близьких або доповнити сімейний архів."
+          },
+          {
+            title: "Шифрування та приватність",
+            text: "Кожен користувач створює власне дерево у хмарі, може зашифрувати дані своїм ключем та задати власний шифр для доступу родичів."
+          }
+        ]
+      },
+      how: {
+        title: "Як створити родове дерево<br class='hidden sm:inline' /> за кілька хвилин",
+        subtitle: "Інтуїтивний конструктор побудований так, щоб із ним легко впоралися і молодь, і бабусі з дідусями.",
+        cards: [
+          {
+            title: "1. Оберіть формат доступу",
+            text: "Створіть власний обліковий запис за email для індивідуального дерева або увійдіть за родинним шифром."
+          },
+          {
+            title: "2. Додавайте покоління та рідних",
+            text: "Почніть із базових чотирьох карток і розширюйте крону вгору чи вниз одним натисканням. Вказуйте ролі, імена, роки життя, біографії та родинні зв'язки."
+          },
+          {
+            title: "3. Завантажуйте портрети й світлини",
+            text: "Додайте головне фото — і гравійований дубовий медальйон автоматично перетвориться на портрет у латунній рамці, а до кожної біографії можна прикріпити архівні кадри."
+          }
+        ]
+      },
+      archive: {
+        title: "Єдиний цифровий архів<br class='hidden sm:inline' /> для вашої родини",
+        subtitle: "Об’єднайте спогади різних гілок роду в одному захищеному просторі, доступному з будь-якого пристрою.",
+        cards: [
+          {
+            title: "Збереження в хмарі та шифр",
+            text: "Усі зміни синхронізуються з хмарною базою даних, а за потреби ви можете задати шифр доступу та завантажити резервну копію у JSON."
+          },
+          {
+            title: "Реліквії, рецепти та хроніка",
+            text: "Зберігайте не лише імена, а й хроніку подій, родинні рецепти, старі документи, нотатки від рідних та аналітику роду."
+          },
+          {
+            title: "Друк плаката та спільний доступ",
+            text: "Роздрукуйте крону у PDF або надішліть рідним запрошення з шифром доступу для перегляду чи спільного наповнення."
+          }
+        ]
+      }
+    };
+
+    const DEMO_4GEN_TREE = {
+      codex: {
+        title: 'Зразкове дерево на 4 покоління',
+        motto: 'Демонстраційний приклад структури: від прадідусів і прабабусь до нашого покоління.'
+      },
+      timeline: [
+        { id: 'd-ev1', year: '1938', title: 'Заснування родинного господарства', description: 'Перші записи про прадідуся та прабабусю.' },
+        { id: 'd-ev2', year: '1965', title: 'Одруження батьків', description: 'Спільний початок нової гілки родини.' }
+      ],
+      relics: [{ id: 'd-r1', title: 'Стара сімейна світлина', note: 'Збережена у сімейному альбомі.' }],
+      recipes: [{ id: 'd-rec1', title: 'Бабусині вареники з вишнею', author: 'Бабуся по мамі', text: 'Тісто на кефірі з дрібкою солі та свіжа вишня.' }],
+      activityLog: ['Відкрито демонстраційний шаблон'],
+      generations: [
+        {
+          id: 'd-g1', title: 'Наше покоління',
+          members: [
+            { id: 'dm-1', role: 'Я', name: 'Приклад Ім\'я', dates: '2005', birthplace: 'Київ', occupation: 'Студент / розробник', quote: 'Пам’ять роду — наш компас', parentIds: ['dm-3', 'dm-4'], spouseId: '', story: 'Приклад картки члена родини.', photo: '', gallery: [], notes: [{ author: 'Сестра', text: 'Зберігач сімейного альбому.' }] },
+            { id: 'dm-2', role: 'Сестра', name: 'Олена', dates: '2008', birthplace: 'Київ', occupation: 'Дизайнерка', quote: '', parentIds: ['dm-3', 'dm-4'], spouseId: '', story: '', photo: '', gallery: [], notes: [] }
+          ]
+        },
+        {
+          id: 'd-g2', title: 'Батьки',
+          members: [
+            { id: 'dm-3', role: 'Тато', name: 'Іван', dates: '1975', birthplace: 'Черкаси', occupation: 'Інженер', quote: 'Діло майстра боїться', parentIds: ['dm-5', 'dm-6'], spouseId: 'dm-4', story: '', photo: '', gallery: [], notes: [] },
+            { id: 'dm-4', role: 'Мама', name: 'Марія', dates: '1977', birthplace: 'Черкаси', occupation: 'Вчителька', quote: '', parentIds: ['dm-7', 'dm-8'], spouseId: 'dm-3', story: '', photo: '', gallery: [], notes: [] }
+          ]
+        },
+        {
+          id: 'd-g3', title: 'Дідусі та бабусі',
+          members: [
+            { id: 'dm-5', role: 'Дідусь', name: 'Петро', dates: '1948 – 2019', birthplace: 'Черкаська обл.', occupation: 'Агроном', quote: '', parentIds: ['dm-9'], spouseId: 'dm-6', story: '', photo: '', gallery: [], notes: [], deceased: true },
+            { id: 'dm-6', role: 'Бабуся', name: 'Галина', dates: '1950', birthplace: 'Черкаська обл.', occupation: 'Медсестра', quote: '', parentIds: [], spouseId: 'dm-5', story: '', photo: '', gallery: [], notes: [] },
+            { id: 'dm-7', role: 'Дідусь', name: 'Микола', dates: '1946', birthplace: 'Полтавщина', occupation: 'Столяр', quote: '', parentIds: [], spouseId: 'dm-8', story: '', photo: '', gallery: [], notes: [] },
+            { id: 'dm-8', role: 'Бабуся', name: 'Віра', dates: '1949 – 2021', birthplace: 'Полтавщина', occupation: 'Бухгалтерка', quote: '', parentIds: [], spouseId: 'dm-7', story: '', photo: '', gallery: [], notes: [], deceased: true }
+          ]
+        },
+        {
+          id: 'd-g4', title: 'Прадідусі та прабабусі',
+          members: [
+            { id: 'dm-9', role: 'Прадід', name: 'Степан', dates: '1920 – 1998', birthplace: 'Черкащина', occupation: 'Коваль', quote: 'Чесна праця тримає дім', parentIds: [], spouseId: '', story: '', photo: '', gallery: [], notes: [], deceased: true }
+          ]
+        }
+      ]
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const DEFAULT_TREE = {
+      codex: {
+        title: 'Крона родинної пам’яті',
+        motto: 'Натисніть на медальйон, щоб відкрити біографію. Перетягуйте полотно мишкою або пальцем.'
+      },
+      timeline: [
+        { id: 'ev-1', year: 'Початок', title: 'Закладено основи родового дерева', description: 'Перші записи про наше покоління та батьків.' }
+      ],
+      relics: [],
+      recipes: [],
+      activityLog: [],
+      generations: [
+        {
+          id: 'gen-1',
+          title: 'Наше покоління',
+          members: [
+            { id: 'm-1', role: 'Я', name: 'Моє ім\'я', dates: '', birthplace: '', occupation: '', quote: '', parentIds: ['m-3', 'm-4'], spouseId: '', story: 'Це початок моєї родинної історії.', photo: '', deceased: false, collapsed: false, gallery: [], notes: [] },
+            { id: 'm-2', role: 'Брат / Сестра', name: 'Ім\'я брата або сестри', dates: '', birthplace: '', occupation: '', quote: '', parentIds: ['m-3', 'm-4'], spouseId: '', story: '', photo: '', deceased: false, collapsed: false, gallery: [], notes: [] }
+          ]
+        },
+        {
+          id: 'gen-2',
+          title: 'Батьки',
+          members: [
+            { id: 'm-3', role: 'Тато', name: 'Ім\'я тата', dates: '', birthplace: '', occupation: '', quote: '', parentIds: [], spouseId: 'm-4', story: '', photo: '', deceased: false, collapsed: false, gallery: [], notes: [] },
+            { id: 'm-4', role: 'Мама', name: 'Ім\'я мами', dates: '', birthplace: '', occupation: '', quote: '', parentIds: [], spouseId: 'm-3', story: '', photo: '', deceased: false, collapsed: false, gallery: [], notes: [] }
+          ]
+        }
+      ]
+    };
+
+    let currentUser = null;
+    let familyEditUnlocked = false;
+    let isDemoPreview = false;
+    let treeData = JSON.parse(JSON.stringify(DEFAULT_TREE));
+    let treeViewMode = 'tree';
+    let currentZoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let activePointerId = null;
+    let pointerOriginX = 0;
+    let pointerOriginY = 0;
+    let panStartX = 0;
+    let panStartY = 0;
+    let hasDragged = false;
+    let isWorkspaceActive = false;
+
+    let tempMainPhoto = '';
+    let tempGallery = [];
+    let viewingContext = { genId: null, memberId: null };
+
+    async function deriveAesKey(passphrase, saltBytes) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptTreeObject(obj, passphrase) {
+      const enc = new TextEncoder();
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(passphrase, salt);
+      const cipherBuffer = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
+      return {
+        __encrypted: true,
+        salt: Array.from(salt),
+        iv: Array.from(iv),
+        data: Array.from(new Uint8Array(cipherBuffer))
+      };
+    }
+
+    async function decryptTreeObject(payload, passphrase) {
+      if (!payload || !payload.__encrypted) return payload;
+      const dec = new TextDecoder();
+      const salt = new Uint8Array(payload.salt);
+      const iv = new Uint8Array(payload.iv);
+      const bytes = new Uint8Array(payload.data);
+      const key = await deriveAesKey(passphrase, salt);
+      const plainBuffer = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, bytes);
+      return JSON.parse(dec.decode(plainBuffer));
+    }
+
+    function getActiveCipherKey() {
+      const scoped = currentUser ? `ft_cipher_${currentUser.uid}` : 'ft_cipher_guest';
+      return localStorage.getItem(scoped) || '';
+    }
+
+    function isEncryptionEnabled() {
+      const scoped = currentUser ? `ft_enc_on_${currentUser.uid}` : 'ft_enc_on_guest';
+      return localStorage.getItem(scoped) === '1';
+    }
+
+    function openCipherModal() {
+      document.getElementById('customTreeCipherInput').value = getActiveCipherKey();
+      document.getElementById('encryptPayloadToggle').checked = isEncryptionEnabled();
+      document.getElementById('cipherStatusMsg').textContent = isEncryptionEnabled()
+        ? '🔒 Шифрування AES-GCM увімкнено: при збереженні вміст шифрується вашим ключем.'
+        : '🔓 Шифрування вмісту вимкнено. Ви можете задати власний шифр і увімкнути захист.';
+      document.getElementById('cipherModal').classList.remove('hidden');
+    }
+
+    function closeCipherModal() {
+      document.getElementById('cipherModal').classList.add('hidden');
+    }
+
+    async function saveCipherSettings() {
+      const val = document.getElementById('customTreeCipherInput').value.trim();
+      const encOn = document.getElementById('encryptPayloadToggle').checked;
+      if (encOn && !val) {
+        alert('Введіть шифр перед увімкненням шифрування.');
+        return;
+      }
+      const keyStorage = currentUser ? `ft_cipher_${currentUser.uid}` : 'ft_cipher_guest';
+      const flagStorage = currentUser ? `ft_enc_on_${currentUser.uid}` : 'ft_enc_on_guest';
+      if (val) localStorage.setItem(keyStorage, val);
+      else localStorage.removeItem(keyStorage);
+      localStorage.setItem(flagStorage, encOn ? '1' : '0');
+      closeCipherModal();
+      await saveData();
+    }
+
+    function normalizeTreeData(raw) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_TREE));
+      if (!raw || typeof raw !== 'object') return base;
+      base.generations = Array.isArray(raw.generations) ? raw.generations.map(g => ({
+        ...g,
+        members: Array.isArray(g.members) ? g.members.map(m => ({
+          birthplace: '',
+          occupation: '',
+          quote: '',
+          parentIds: [],
+          spouseId: '',
+          deceased: false,
+          collapsed: false,
+          gallery: [],
+          notes: [],
+          ...m
+        })) : []
+      })) : base.generations;
+
+      if (raw.codex && (raw.codex.title || raw.codex.motto)) {
+        base.codex = {
+          title: raw.codex.title || base.codex.title,
+          motto: raw.codex.motto || base.codex.motto
+        };
+      }
+      if (Array.isArray(raw.timeline)) base.timeline = raw.timeline;
+      if (Array.isArray(raw.relics)) base.relics = raw.relics;
+      if (Array.isArray(raw.recipes)) base.recipes = raw.recipes;
+      if (Array.isArray(raw.activityLog)) base.activityLog = raw.activityLog;
+      return base;
+    }
+
+    function updateLandingLiveStats() {
+      const all = treeData.generations.flatMap(g => g.members);
+      const storiesCount = all.filter(m => m.story && m.story.trim()).length + (treeData.timeline || []).length;
+      document.getElementById('statGensCount').textContent = String(treeData.generations.length);
+      document.getElementById('statMembersCount').textContent = String(all.length);
+      document.getElementById('statStoriesCount').textContent = String(storiesCount);
+    }
+
+    function getMemberBadges(m, genIdx) {
+      const badges = [];
+      if (genIdx === treeData.generations.length - 1) badges.push({ text: '🌱 Засновник гілки', cls: 'bg-[#e6efe6] text-[#214528] border-[#9ab89e]' });
+      if ((m.story && m.story.trim().length > 35) || (m.notes && m.notes.length > 0)) {
+        badges.push({ text: '📖 Зберігач історії', cls: 'bg-[#f4ebd6] text-[#5e4014] border-[#c4a367]' });
+      }
+      if (m.deceased) badges.push({ text: '🕯️ Світла пам\'ять', cls: 'bg-[#e6dfd1] text-[#4d3923] border-[#b59f7a]' });
+      return badges;
+    }
+
+    function renderLivingMemoriesFeed() {
+      const feed = document.getElementById('livingMemoriesFeed');
+      const cards = [];
+
+      treeData.generations.forEach((g) => {
+        g.members.forEach(m => {
+          if (m.quote && m.quote.trim()) {
+            cards.push({
+              tag: 'Цитата',
+              author: `${m.role}: ${m.name}`,
+              text: `«${m.quote.trim()}»`,
+              onClick: () => openViewModal(g.id, m.id)
+            });
+          } else if (m.story && m.story.trim()) {
+            cards.push({
+              tag: 'Спогад',
+              author: `${m.role}: ${m.name}`,
+              text: m.story.trim(),
+              onClick: () => openViewModal(g.id, m.id)
+            });
+          }
+          (m.notes || []).forEach(n => {
+            cards.push({
+              tag: `Нотатка · ${n.author || 'Рідні'}`,
+              author: `Про: ${m.name}`,
+              text: n.text,
+              onClick: () => openViewModal(g.id, m.id)
+            });
+          });
+        });
+      });
+
+      if (cards.length === 0) {
+        feed.innerHTML = `<p class="col-span-full text-xs text-[#695236]">Додайте історію або цитату у картці родича — вона з'явиться у стрічці спогадів.</p>`;
+        return;
+      }
+
+      feed.innerHTML = cards.slice(0, 6).map((c, idx) => `
+        <button type="button" data-mem-idx="${idx}" class="story-quote-card text-left rounded-xl p-4 flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#efe6d5] text-[#7c5823] border border-[#cbb48b] mb-2">${escapeHtml(c.tag)}</span>
+            <p class="text-xs sm:text-sm text-[#2f2012] leading-relaxed line-clamp-3">${escapeHtml(c.text)}</p>
+          </div>
+          <span class="mt-3 pt-2 border-t border-[#e3d4b8] text-[11px] font-semibold text-[#695236]">${escapeHtml(c.author)} →</span>
+        </button>
+      `).join('');
+
+      feed.querySelectorAll('[data-mem-idx]').forEach(el => {
+        const i = parseInt(el.dataset.memIdx, 10);
+        if (cards[i]) el.onclick = cards[i].onClick;
+      });
+    }
+
+    function logActivity(text) {
+      if (!Array.isArray(treeData.activityLog)) treeData.activityLog = [];
+      const stamp = new Date().toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      treeData.activityLog.unshift(`${stamp} — ${text}`);
+      treeData.activityLog = treeData.activityLog.slice(0, 20);
+    }
+
+    function isFamilySession() {
+      return Boolean(currentUser && currentUser.email.toLowerCase() === FAMILY_CONFIG.firebaseEmail.toLowerCase());
+    }
+
+    function canEditTree() {
+      if (isDemoPreview) return false;
+      if (!currentUser) return true;
+      if (!isFamilySession()) return true;
+      if (!FAMILY_CONFIG.adminEditCode) return true;
+      return familyEditUnlocked;
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('theme-night');
+      const night = document.body.classList.contains('theme-night');
+      document.getElementById('themeToggleBtn').textContent = night ? '☀️' : '🌙';
+    }
+
+    function toggleMoreDefinition() {
+      const box = document.getElementById('moreDefinitionBox');
+      const btn = document.getElementById('moreDefinitionBtn');
+      const hidden = box.classList.toggle('hidden');
+      btn.textContent = hidden ? 'Читати далі' : 'Згорнути';
+    }
+
+    function openDemoTreePreview() {
+      isDemoPreview = true;
+      treeData = JSON.parse(JSON.stringify(DEMO_4GEN_TREE));
+      enterTreeWorkspace();
+      renderAlertsAndTools();
+    }
+
+    function showLandingPage() {
+      isWorkspaceActive = false;
+      isDemoPreview = false;
+      updateLandingLiveStats();
+      document.getElementById('landingSection').classList.remove('hidden');
+      document.getElementById('workspaceSection').classList.add('hidden');
+      document.getElementById('workspaceSearchWrap').classList.add('hidden');
+      document.getElementById('workspaceToolsWrap').classList.add('hidden');
+      document.getElementById('aboutLandingBtn').classList.add('hidden');
+      document.getElementById('backToTreeBtn').classList.remove('hidden');
+      document.getElementById('backToTreeBtn').textContent = currentUser ? 'До мого дерева →' : 'Перейти до дерева →';
+    }
+
+    function enterTreeWorkspace() {
+      isWorkspaceActive = true;
+      document.getElementById('landingSection').classList.add('hidden');
+      document.getElementById('workspaceSection').classList.remove('hidden');
+      document.getElementById('workspaceSearchWrap').classList.remove('hidden');
+      document.getElementById('workspaceToolsWrap').classList.remove('hidden');
+      document.getElementById('aboutLandingBtn').classList.remove('hidden');
+      document.getElementById('backToTreeBtn').classList.add('hidden');
+      updateLandingLiveStats();
+      renderCodex();
+      renderLivingMemoriesFeed();
+      renderTimeline();
+      renderAlbumGallery();
+      renderRelics();
+      renderRecipes();
+      renderAlertsAndTools();
+      renderTree();
+    }
+
+    function switchArchiveSection(sec) {
+      const map = {
+        timeline: 'secTimeline',
+        gallery: 'secGallery',
+        relics: 'secRelics',
+        recipes: 'secRecipes',
+        tools: 'secTools'
+      };
+      Object.values(map).forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(map[sec]).classList.remove('hidden');
+
+      const tabMap = {
+        timeline: 'archTabTimeline',
+        gallery: 'archTabGallery',
+        relics: 'archTabRelics',
+        recipes: 'archTabRecipes',
+        tools: 'archTabTools'
+      };
+      Object.entries(tabMap).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (k === sec) {
+          el.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#234229] text-[#f9f2e4]';
+        } else {
+          el.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#efe6d5] text-[#382716]';
+        }
+      });
+
+      if (sec === 'gallery') renderAlbumGallery();
+      if (sec === 'tools') renderAlertsAndTools();
+    }
+
+    function setTreeViewMode(mode) {
+      treeViewMode = mode;
+      ['tree', 'fan', 'list'].forEach(m => {
+        const btn = document.getElementById('viewMode' + m[0].toUpperCase() + m.slice(1));
+        btn.className = m === mode
+          ? 'px-2.5 py-1 rounded-lg bg-[#fcf8f0] text-[#24180d] shadow-sm'
+          : 'px-2.5 py-1 rounded-lg text-[#695236]';
+      });
+      renderTree();
+    }
+
+    function switchLandingTab(tabKey) {
+      const data = LANDING_TABS[tabKey];
+      if (!data) return;
+
+      document.getElementById('navTabWhy').classList.toggle('active', tabKey === 'why');
+      document.getElementById('navTabHow').classList.toggle('active', tabKey === 'how');
+      document.getElementById('navTabArchive').classList.toggle('active', tabKey === 'archive');
+
+      document.getElementById('landingHeroTitle').innerHTML = data.title;
+      document.getElementById('landingHeroSubtitle').textContent = data.subtitle;
+
+      data.cards.forEach((c, idx) => {
+        const num = idx + 1;
+        document.getElementById(`card${num}Title`).textContent = c.title;
+        document.getElementById(`card${num}Text`).textContent = c.text;
+      });
+    }
+
+    async function copyShareLink() {
+      const label = document.getElementById('copyLinkLabel');
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        label.textContent = 'Посилання скопійовано!';
+        setTimeout(() => { label.textContent = 'Копіювати посилання'; }, 2200);
+      } catch {
+        prompt('Скопіюйте посилання на сайт:', window.location.href);
+      }
+    }
+
+    function renderCodex() {
+      const editable = canEditTree();
+      document.getElementById('editCodexBtn').classList.toggle('hidden', !editable);
+
+      const kicker = document.getElementById('codexKicker');
+      const titleEl = document.getElementById('codexTitle');
+      const mottoEl = document.getElementById('codexMotto');
+
+      if (isDemoPreview) {
+        kicker.textContent = 'Демонстраційний режим';
+        titleEl.textContent = treeData.codex?.title || DEMO_4GEN_TREE.codex.title;
+        mottoEl.textContent = treeData.codex?.motto || DEMO_4GEN_TREE.codex.motto;
+      } else if (currentUser && isFamilySession()) {
+        kicker.textContent = `Сімейний літопис · Родина ${FAMILY_CONFIG.familyName}`;
+        titleEl.textContent = treeData.codex?.title || `Родинне дерево родини ${FAMILY_CONFIG.familyName}`;
+        mottoEl.textContent = treeData.codex?.motto || `Зберігаємо пам’ять, історії та світлини роду ${FAMILY_CONFIG.familyName} для наступних поколінь.`;
+      } else {
+        kicker.textContent = 'Родинний літопис';
+        titleEl.textContent = treeData.codex?.title || DEFAULT_TREE.codex.title;
+        mottoEl.textContent = treeData.codex?.motto || DEFAULT_TREE.codex.motto;
+      }
+
+      const gensCount = treeData.generations.length;
+      const founderYear = (treeData.timeline || []).map(e => parseInt(e.year, 10)).filter(n => !Number.isNaN(n)).sort((a, b) => a - b)[0];
+      const rootPlaque = document.getElementById('rootBrassPlaque');
+      if (rootPlaque) {
+        const yearPart = founderYear ? ` · З ${founderYear} р.` : '';
+        rootPlaque.textContent = `Архів роду${yearPart} · Поколінь: ${gensCount}`;
+      }
+    }
+
+    function editFamilyCodex() {
+      if (!canEditTree()) return;
+      const currentTitle = treeData.codex?.title || DEFAULT_TREE.codex.title;
+      const currentMotto = treeData.codex?.motto || DEFAULT_TREE.codex.motto;
+
+      const nextTitle = prompt('Заголовок над кроною дерева:', currentTitle);
+      if (nextTitle === null) return;
+      const nextMotto = prompt('Девіз або коротке привітання для рідних:', currentMotto);
+      if (nextMotto === null) return;
+
+      treeData.codex = {
+        title: nextTitle.trim() || currentTitle,
+        motto: nextMotto.trim() || currentMotto
+      };
+      logActivity('Оновлено підпис родинного архіву');
+      saveData();
+      renderCodex();
+    }
+
+    function renderTimeline() {
+      const list = document.getElementById('timelineList');
+      const editable = canEditTree();
+      document.getElementById('addTimelineEventBtn').classList.toggle('hidden', !editable);
+
+      const events = Array.isArray(treeData.timeline) ? [...treeData.timeline] : [];
+      events.sort((a, b) => {
+        const ya = parseInt(a.year, 10);
+        const yb = parseInt(b.year, 10);
+        if (!Number.isNaN(ya) && !Number.isNaN(yb)) return ya - yb;
+        return String(a.year).localeCompare(String(b.year), 'uk');
+      });
+
+      if (events.length === 0) {
+        list.innerHTML = `<p class="text-xs text-[#695236]">Подій у хроніці ще немає.</p>`;
+        return;
+      }
+
+      list.innerHTML = events.map(ev => `
+        <div class="flex items-start gap-4 bg-[#f7f0e2] border border-[#e3d4b8] rounded-xl p-4">
+          <div class="shrink-0 px-3 py-1 rounded-lg bg-[#234229] text-[#f9f2e4] font-serif-title font-bold text-base border border-[#8e6d36]">
+            ${escapeHtml(ev.year || 'Рік')}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-bold text-sm text-[#24180d]">${escapeHtml(ev.title || '')}</h4>
+            ${ev.description ? `<p class="text-xs sm:text-sm text-[#52402b] mt-1 leading-relaxed">${escapeHtml(ev.description)}</p>` : ''}
+          </div>
+          ${editable ? `<button type="button" onclick="deleteTimelineEvent('${ev.id}')" class="text-xs text-[#8f6f42] hover:text-red-700" title="Видалити подію">🗑️</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addTimelineEvent() {
+      if (!canEditTree()) return;
+      const year = prompt('Рік або дата події:', '');
+      if (year === null || !year.trim()) return;
+      const title = prompt('Назва події:', '');
+      if (title === null || !title.trim()) return;
+      const description = prompt('Короткий опис (необов’язково):', '') || '';
+
+      if (!Array.isArray(treeData.timeline)) treeData.timeline = [];
+      treeData.timeline.push({ id: 'ev-' + Date.now(), year: year.trim(), title: title.trim(), description: description.trim() });
+      logActivity(`Додано подію в хроніку: ${title.trim()}`);
+      saveData();
+      renderTimeline();
+      renderCodex();
+      updateLandingLiveStats();
+    }
+
+    function deleteTimelineEvent(evId) {
+      if (!canEditTree()) return;
+      if (!confirm('Видалити цю подію з хроніки?')) return;
+      treeData.timeline = (treeData.timeline || []).filter(e => e.id !== evId);
+      saveData();
+      renderTimeline();
+      renderCodex();
+      updateLandingLiveStats();
+    }
+
+    function renderAlbumGallery() {
+      const grid = document.getElementById('albumGalleryGrid');
+      const items = [];
+      treeData.generations.forEach(g => {
+        g.members.forEach(m => {
+          if (m.photo) items.push({ url: m.photo, title: `${m.role}: ${m.name}`, caption: m.dates || '' });
+          (m.gallery || []).forEach(ph => items.push({ url: ph.url, title: `${m.name}`, caption: ph.caption || '' }));
+        });
+      });
+      if (items.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-xs text-[#695236]">Світлин поки немає. Додайте портрет або архівне фото у картці члена родини.</p>`;
+        return;
+      }
+      grid.innerHTML = items.map(it => `
+        <div onclick="openSimpleLightbox('${escapeHtml(it.url)}', '${escapeHtml(it.title + (it.caption ? ' — ' + it.caption : ''))}')"
+          class="bg-[#f7f0e2] border border-[#c7b28e] rounded-xl overflow-hidden cursor-pointer shadow-sm">
+          <img src="${it.url}" class="w-full h-36 object-cover" />
+          <div class="p-2">
+            <p class="text-xs font-bold text-[#24180d] truncate">${escapeHtml(it.title)}</p>
+            ${it.caption ? `<p class="text-[11px] text-[#695236] truncate">${escapeHtml(it.caption)}</p>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openSimpleLightbox(url, caption) {
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('lightboxCaption').textContent = caption;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function renderRelics() {
+      const box = document.getElementById('relicsList');
+      const list = treeData.relics || [];
+      if (list.length === 0) {
+        box.innerHTML = `<p class="col-span-full text-xs text-[#695236]">Реліквій ще не додано.</p>`;
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <div class="bg-[#f7f0e2] border border-[#e3d4b8] rounded-xl p-4 flex justify-between items-start gap-2">
+          <div>
+            <h4 class="font-bold text-sm text-[#24180d]">${escapeHtml(r.title)}</h4>
+            <p class="text-xs text-[#52402b] mt-1">${escapeHtml(r.note || '')}</p>
+          </div>
+          ${canEditTree() ? `<button onclick="deleteRelic('${r.id}')" class="text-xs text-red-700">🗑️</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addRelicItem() {
+      if (!canEditTree()) return;
+      const title = prompt('Назва реліквії або документа:', '');
+      if (!title || !title.trim()) return;
+      const note = prompt('Опис або історія речі:', '') || '';
+      treeData.relics = treeData.relics || [];
+      treeData.relics.push({ id: 'rel-' + Date.now(), title: title.trim(), note: note.trim() });
+      logActivity(`Додано реліквію: ${title.trim()}`);
+      saveData();
+      renderRelics();
+    }
+
+    function deleteRelic(id) {
+      if (!canEditTree()) return;
+      treeData.relics = (treeData.relics || []).filter(x => x.id !== id);
+      saveData();
+      renderRelics();
+    }
+
+    function renderRecipes() {
+      const box = document.getElementById('recipesList');
+      const list = treeData.recipes || [];
+      if (list.length === 0) {
+        box.innerHTML = `<p class="col-span-full text-xs text-[#695236]">Рецептів ще не додано.</p>`;
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <div class="bg-[#f7f0e2] border border-[#e3d4b8] rounded-xl p-4 flex justify-between items-start gap-2">
+          <div>
+            <h4 class="font-bold text-sm text-[#24180d]">${escapeHtml(r.title)}</h4>
+            ${r.author ? `<p class="text-[11px] font-semibold text-[#7c5823]">Від кого: ${escapeHtml(r.author)}</p>` : ''}
+            <p class="text-xs text-[#52402b] mt-1 whitespace-pre-line">${escapeHtml(r.text || '')}</p>
+          </div>
+          ${canEditTree() ? `<button onclick="deleteRecipe('${r.id}')" class="text-xs text-red-700">🗑️</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addRecipeItem() {
+      if (!canEditTree()) return;
+      const title = prompt('Назва страви або родинної традиції:', '');
+      if (!title || !title.trim()) return;
+      const author = prompt('Від кого передався рецепт (необов’язково):', '') || '';
+      const text = prompt('Короткий опис або рецепт:', '') || '';
+      treeData.recipes = treeData.recipes || [];
+      treeData.recipes.push({ id: 'rec-' + Date.now(), title: title.trim(), author: author.trim(), text: text.trim() });
+      logActivity(`Додано рецепт: ${title.trim()}`);
+      saveData();
+      renderRecipes();
+    }
+
+    function deleteRecipe(id) {
+      if (!canEditTree()) return;
+      treeData.recipes = (treeData.recipes || []).filter(x => x.id !== id);
+      saveData();
+      renderRecipes();
+    }
+
+    function renderAlertsAndTools() {
+      const allMembers = treeData.generations.flatMap((g, gIdx) => g.members.map(m => ({ ...m, genTitle: g.title, genIdx: gIdx })));
+      const alertsBar = document.getElementById('familyAlertsBar');
+      const alerts = [];
+
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth() + 1;
+
+      allMembers.forEach(m => {
+        const match = String(m.dates || '').match(/\b(19\d\d|20\d\d)\b/);
+        if (match) {
+          const y = parseInt(match[1], 10);
+          const age = curYear - y;
+          if (age > 0 && age % 10 === 0) {
+            alerts.push(`🎉 Кругла дата / ювілей у ${curYear} р.: <strong>${escapeHtml(m.name)}</strong> (${age} р.)`);
+          }
+        }
+        const dm = String(m.dates || '').match(/\b(\d{1,2})\.(\d{1,2})/);
+        if (dm && parseInt(dm[2], 10) === curMonth) {
+          alerts.push(`🎂 Дата у цьому місяці: <strong>${escapeHtml(m.name)}</strong> (${dm[1]}.${dm[2]})`);
+        }
+      });
+
+      if (!isDemoPreview && currentUser && canEditTree()) {
+        const lastBackup = parseInt(localStorage.getItem('ft_last_backup_ts') || '0', 10);
+        if (!lastBackup || Date.now() - lastBackup > 30 * 24 * 3600 * 1000) {
+          alerts.push(`💾 Нагадування: зробіть резервну копію дерева у форматі JSON через кнопку «⬇ Експорт».`);
+        }
+      }
+
+      alertsBar.innerHTML = alerts.map(a =>
+        `<div class="px-4 py-2 rounded-xl bg-[#f7f0e2] border border-[#c7b28e] text-xs text-[#291e14]">${a}</div>`
+      ).join('');
+
+      const opts = allMembers.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.role)}: ${escapeHtml(m.name)}</option>`).join('');
+      ['relPersonA', 'relPersonB', 'cmpPerson1', 'cmpPerson2'].forEach((id, i) => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = opts;
+        if (prev && allMembers.some(x => x.id === prev)) sel.value = prev;
+        else if (allMembers[i % allMembers.length]) sel.value = allMembers[i % allMembers.length].id;
+      });
+      renderComparePortraits();
+
+      const totalPeople = allMembers.length;
+      const totalGens = treeData.generations.length;
+      const withPhotos = allMembers.filter(m => m.photo).length;
+      document.getElementById('familyStatsBox').innerHTML = `
+        <p>Людей у дереві: <strong>${totalPeople}</strong></p>
+        <p>Поколінь: <strong>${totalGens}</strong></p>
+        <p>З портретами: <strong>${withPhotos}</strong></p>
+        <p>Подій у хроніці: <strong>${(treeData.timeline || []).length}</strong></p>
+      `;
+
+      const places = {};
+      allMembers.forEach(m => {
+        if (m.birthplace && m.birthplace.trim()) {
+          const p = m.birthplace.trim();
+          places[p] = (places[p] || 0) + 1;
+        }
+      });
+      const placeEntries = Object.entries(places);
+      document.getElementById('familyGeoBox').innerHTML = placeEntries.length
+        ? placeEntries.map(([k, v]) => `<p>📍 ${escapeHtml(k)} — <strong>${v}</strong></p>`).join('')
+        : `<p>Вкажіть місце народження/життя у картках рідних.</p>`;
+
+      const dated = allMembers.filter(m => m.dates).map(m => `<p>🗓️ <strong>${escapeHtml(m.name)}</strong>: ${escapeHtml(m.dates)}</p>`);
+      document.getElementById('familyBirthdaysBox').innerHTML = dated.length ? dated.join('') : `<p>Дати ще не вказано.</p>`;
+
+      const logs = treeData.activityLog || [];
+      document.getElementById('activityLogBox').innerHTML = logs.length
+        ? logs.map(l => `<p>• ${escapeHtml(l)}</p>`).join('')
+        : `<p>Записів активності поки немає.</p>`;
+    }
+
+    function calculateRelationship() {
+      const aId = document.getElementById('relPersonA').value;
+      const bId = document.getElementById('relPersonB').value;
+      const resBox = document.getElementById('relationshipResult');
+      if (!aId || !bId) return;
+      if (aId === bId) {
+        resBox.textContent = 'Обрано ту саму людину.';
+        return;
+      }
+
+      const map = new Map();
+      const genMap = new Map();
+      treeData.generations.forEach((g, gi) => {
+        g.members.forEach(m => {
+          map.set(m.id, m);
+          genMap.set(m.id, gi);
+        });
+      });
+
+      const a = map.get(aId);
+      const b = map.get(bId);
+      const diff = (genMap.get(bId) ?? 0) - (genMap.get(aId) ?? 0);
+
+      let label = 'Рідний зв\'язок у дереві';
+      if (a.spouseId === b.id || b.spouseId === a.id) label = 'Подружжя / партнер';
+      else if (diff === 1) label = `${b.name} — представник старшого покоління щодо ${a.name}`;
+      else if (diff === -1) label = `${b.name} — представник молодшого покоління щодо ${a.name}`;
+      else if (diff > 1) label = `Різниця ${diff} покоління(ь) у бік предків (${b.name} старший за гілкою)`;
+      else if (diff < -1) label = `Різниця ${Math.abs(diff)} покоління(ь) у бік нащадків`;
+      else label = `Одне покоління (${a.name} та ${b.name})`;
+
+      resBox.innerHTML = `<strong>${escapeHtml(label)}</strong><br><span class="text-xs text-[#5c4830]">Покоління: ${escapeHtml(a.genTitle || '')} ↔ ${escapeHtml(b.genTitle || '')}</span>`;
+    }
+
+    function renderComparePortraits() {
+      const id1 = document.getElementById('cmpPerson1').value;
+      const id2 = document.getElementById('cmpPerson2').value;
+      const all = treeData.generations.flatMap(g => g.members);
+      const m1 = all.find(x => x.id === id1);
+      const m2 = all.find(x => x.id === id2);
+      const box = document.getElementById('comparePortraitsBox');
+
+      box.innerHTML = [m1, m2].map(m => {
+        if (!m) return '';
+        return `
+          <div class="bg-[#f7f0e2] border border-[#c7b28e] rounded-xl p-3 text-center">
+            ${m.photo
+              ? `<img src="${m.photo}" class="w-20 h-20 rounded-full object-cover mx-auto border-2 border-[#b88c3e]" />`
+              : `<div class="w-20 h-20 rounded-full engraved-medallion mx-auto flex items-center justify-center font-serif-title text-xl">${escapeHtml((m.name || '?')[0])}</div>`}
+            <p class="font-bold text-xs mt-2">${escapeHtml(m.name)}</p>
+            <p class="text-[11px] text-[#695236]">${escapeHtml(m.role)} ${m.dates ? '· ' + escapeHtml(m.dates) : ''}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function highlightLineage(memberId, activate) {
+      const nodes = document.querySelectorAll('[data-member-id]');
+      if (!activate || !memberId) {
+        nodes.forEach(n => n.classList.remove('lineage-dimmed', 'lineage-active'));
+        return;
+      }
+      const all = treeData.generations.flatMap(g => g.members);
+      const m = all.find(x => x.id === memberId);
+      const related = new Set([memberId]);
+      if (m) {
+        (m.parentIds || []).forEach(p => related.add(p));
+        if (m.spouseId) related.add(m.spouseId);
+        all.forEach(other => {
+          if ((other.parentIds || []).includes(memberId)) related.add(other.id);
+        });
+      }
+      nodes.forEach(n => {
+        if (related.has(n.dataset.memberId)) {
+          n.classList.remove('lineage-dimmed');
+          n.classList.add('lineage-active');
+        } else {
+          n.classList.add('lineage-dimmed');
+          n.classList.remove('lineage-active');
+        }
+      });
+    }
+
+    function showSyncStatus(text, isError = false) {
+      const badge = document.getElementById('syncBadge');
+      badge.textContent = text;
+      badge.classList.remove('hidden', 'bg-[#e6efe6]', 'text-[#214528]', 'bg-amber-50', 'text-amber-900', 'bg-red-50', 'text-red-800');
+      if (isError) badge.classList.add('bg-red-50', 'text-red-800');
+      else if (!canEditTree()) badge.classList.add('bg-amber-50', 'text-amber-900');
+      else badge.classList.add('bg-[#e6efe6]', 'text-[#214528]');
+    }
+
+    function hasGuestModifications(guestRaw) {
+      if (!guestRaw) return false;
+      try {
+        const parsed = JSON.parse(guestRaw);
+        if (parsed && parsed.__encrypted) return true;
+        return JSON.stringify(normalizeTreeData(parsed).generations) !== JSON.stringify(DEFAULT_TREE.generations);
+      } catch {
+        return false;
+      }
+    }
+
+    async function decodeStoredTree(rawDoc) {
+      if (!rawDoc) return JSON.parse(JSON.stringify(DEFAULT_TREE));
+      if (rawDoc.__encrypted) {
+        const cipherKey = getActiveCipherKey() || prompt('Введіть ваш шифр для розшифрування дерева:');
+        if (!cipherKey) return JSON.parse(JSON.stringify(DEFAULT_TREE));
+        try {
+          const decrypted = await decryptTreeObject(rawDoc, cipherKey);
+          const keyStorage = currentUser ? `ft_cipher_${currentUser.uid}` : 'ft_cipher_guest';
+          localStorage.setItem(keyStorage, cipherKey);
+          return normalizeTreeData(decrypted);
+        } catch {
+          alert('Невірний шифр для розшифрування дерева.');
+          return JSON.parse(JSON.stringify(DEFAULT_TREE));
+        }
+      }
+      return normalizeTreeData(rawDoc);
+    }
+
+    async function loadUserTree(justRegistered = false) {
+      isDemoPreview = false;
+      if (currentUser) {
+        showSyncStatus('⏳ Завантаження...');
+        try {
+          const ref = doc(db, 'familyTrees', currentUser.uid);
+          const snap = await getDoc(ref);
+          const guestRaw = localStorage.getItem('ft_data_guest');
+
+          if (justRegistered && hasGuestModifications(guestRaw)) {
+            treeData = await decodeStoredTree(JSON.parse(guestRaw));
+            await writeTreeToCloud(ref);
+            localStorage.removeItem('ft_data_guest');
+          } else if (snap.exists()) {
+            treeData = await decodeStoredTree(snap.data());
+          } else if (hasGuestModifications(guestRaw) && !isFamilySession()) {
+            treeData = await decodeStoredTree(JSON.parse(guestRaw));
+            await writeTreeToCloud(ref);
+            localStorage.removeItem('ft_data_guest');
+          } else {
+            treeData = JSON.parse(JSON.stringify(DEFAULT_TREE));
+            await writeTreeToCloud(ref);
+          }
+
+          showSyncStatus(isEncryptionEnabled() ? '🔒 Зашифровано' : (canEditTree() ? '☁️ Збережено' : '👁 Перегляд'));
+          updateAuthUI();
+          enterTreeWorkspace();
+        } catch (err) {
+          console.error(err);
+          showSyncStatus('⚠️ Помилка хмари', true);
+          updateAuthUI();
+        }
+      } else {
+        const saved = localStorage.getItem('ft_data_guest');
+        treeData = saved ? await decodeStoredTree(JSON.parse(saved)) : JSON.parse(JSON.stringify(DEFAULT_TREE));
+        document.getElementById('syncBadge').classList.add('hidden');
+        updateAuthUI();
+        updateLandingLiveStats();
+        if (isWorkspaceActive) {
+          enterTreeWorkspace();
+        } else {
+          showLandingPage();
+        }
+      }
+    }
+
+    async function writeTreeToCloud(ref) {
+      if (isEncryptionEnabled() && getActiveCipherKey()) {
+        const encPayload = await encryptTreeObject(treeData, getActiveCipherKey());
+        await setDoc(ref, encPayload);
+      } else {
+        await setDoc(ref, treeData);
+      }
+    }
+
+    async function saveData() {
+      if (!canEditTree()) {
+        alert('У режимі перегляду або перегляду прикладу редагування вимкнено.');
+        return;
+      }
+
+      if (currentUser) {
+        showSyncStatus('⏳ Збереження...');
+        try {
+          const ref = doc(db, 'familyTrees', currentUser.uid);
+          await writeTreeToCloud(ref);
+          showSyncStatus(isEncryptionEnabled() ? '🔒 Зашифровано' : '☁️ Збережено');
+        } catch (err) {
+          console.error(err);
+          showSyncStatus('⚠️ Помилка збереження', true);
+          alert('Не вдалося зберегти в хмару. Можливо, перевищено ліміт розміру даних (1 МБ).');
+        }
+      } else {
+        try {
+          if (isEncryptionEnabled() && getActiveCipherKey()) {
+            const encPayload = await encryptTreeObject(treeData, getActiveCipherKey());
+            localStorage.setItem('ft_data_guest', JSON.stringify(encPayload));
+          } else {
+            localStorage.setItem('ft_data_guest', JSON.stringify(treeData));
+          }
+        } catch (e) {
+          alert('Пам\'ять браузера заповнена. Зробіть експорт у JSON.');
+        }
+      }
+      updateLandingLiveStats();
+      renderLivingMemoriesFeed();
+      renderAlertsAndTools();
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user ? { uid: user.uid, email: user.email } : null;
+      if (!isFamilySession()) familyEditUnlocked = false;
+      loadUserTree(false);
+    });
+
+    function renderTree() {
+      const container = document.getElementById('generationsContainer');
+      const trunkSec = document.querySelector('.trunk-section');
+      const svg = document.getElementById('branchesSvg');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const branchFilter = document.getElementById('branchFilterSelect').value;
+      const editable = canEditTree();
+      document.getElementById('genControlsBar').classList.toggle('hidden', !editable);
+      container.innerHTML = '';
+
+      const allFlat = treeData.generations.flatMap(g => g.members);
+      const hiddenByCollapse = new Set();
+      allFlat.forEach(m => {
+        if (m.collapsed) {
+          allFlat.forEach(child => {
+            if ((child.parentIds || []).includes(m.id)) hiddenByCollapse.add(child.id);
+          });
+        }
+      });
+
+      const curYear = new Date().getFullYear();
+
+      if (treeViewMode === 'list') {
+        svg.style.display = 'none';
+        trunkSec.style.display = 'none';
+        treeData.generations.forEach(gen => {
+          const card = document.createElement('div');
+          card.className = 'feature-card rounded-2xl p-5';
+          const items = gen.members.filter(m => !hiddenByCollapse.has(m.id));
+          card.innerHTML = `
+            <h4 class="font-serif-title text-xl font-bold text-[#24180d] mb-3">${escapeHtml(gen.title)}</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              ${items.map(m => `
+                <button type="button" onclick="openViewModal('${gen.id}', '${m.id}')"
+                  class="text-left p-3 rounded-xl bg-[#f7f0e2] border border-[#c7b28e] hover:border-[#8c6628]">
+                  <div class="text-[10px] uppercase font-bold text-[#7c5823]">${escapeHtml(m.role)} ${m.deceased ? '· 🕯️' : ''}</div>
+                  <div class="font-bold text-sm text-[#24180d]">${escapeHtml(m.name)}</div>
+                  ${m.dates ? `<div class="text-xs text-[#695236]">${escapeHtml(m.dates)}</div>` : ''}
+                </button>
+              `).join('')}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+        return;
+      }
+
+      svg.style.display = '';
+      trunkSec.style.display = '';
+
+      treeData.generations.forEach((gen, genIdx) => {
+        const genRow = document.createElement('div');
+        genRow.className = 'flex flex-col items-center gap-4 sm:gap-5';
+        genRow.dataset.genIndex = genIdx;
+
+        const header = document.createElement('div');
+        header.className = 'gen-plaque relative z-20 flex items-center gap-2 px-3.5 py-1 rounded-full';
+        header.innerHTML = `
+          <span class="text-[#8e6d36] text-xs">❧</span>
+          <span class="font-serif-title text-sm sm:text-base font-bold text-[#2b1d10] tracking-wide">${escapeHtml(gen.title)}</span>
+          <span class="text-[#8e6d36] text-xs">❧</span>
+          ${editable ? `
+            <button onclick="renameGeneration('${gen.id}')" class="text-xs text-[#735629] hover:text-[#234229] ml-1" title="Перейменувати">✏️</button>
+            <button onclick="deleteGeneration('${gen.id}')" class="text-xs text-[#8f6f42] hover:text-red-700" title="Видалити ряд">🗑️</button>
+          ` : ''}
+        `;
+        genRow.appendChild(header);
+
+        const membersRow = document.createElement('div');
+        membersRow.className = 'flex flex-wrap justify-center items-center gap-5 sm:gap-11';
+
+        gen.members.forEach((m, mIdx) => {
+          if (hiddenByCollapse.has(m.id)) return;
+
+          if (branchFilter === 'paternal' && mIdx % 2 === 1 && m.role !== 'Я' && m.role !== 'Тато') return;
+          if (branchFilter === 'maternal' && mIdx % 2 === 0 && m.role !== 'Я' && m.role !== 'Мама') return;
+          if (branchFilter === 'milestones') {
+            const ym = String(m.dates || '').match(/\b(19\d\d|20\d\d)\b/);
+            const age = ym ? curYear - parseInt(ym[1], 10) : 0;
+            if (!age || age % 10 !== 0) return;
+          }
+
+          const searchHaystack = `${m.name || ''} ${m.role || ''} ${m.birthplace || ''} ${m.occupation || ''}`.toLowerCase();
+          const isMatch = query && searchHaystack.includes(query);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.dataset.memberId = m.id;
+          card.dataset.genIndex = genIdx;
+          card.onmouseenter = () => highlightLineage(m.id, true);
+          card.onmouseleave = () => highlightLineage(null, false);
+          card.onclick = () => {
+            if (hasDragged) return;
+            openViewModal(gen.id, m.id);
+          };
+
+          const fanOffset = treeViewMode === 'fan'
+            ? `margin-top:${Math.abs(mIdx - (gen.members.length - 1) / 2) * 12}px;`
+            : '';
+
+          card.style.cssText = fanOffset;
+          card.className = `medallion-node w-24 h-24 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center p-2 text-center cursor-pointer ${
+            m.photo ? 'portrait-medallion' : 'engraved-medallion'
+          } ${isMatch ? 'highlight-pulse' : ''}`;
+
+          const eyelet = `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 border-[#b88c3e] bg-[#24170c] shadow z-20"></span>`;
+          const memTag = m.deceased ? `<span class="absolute -top-2 -right-2 text-xs bg-[#24170c] text-[#f3d794] border border-[#b88c3e] rounded-full px-1.5" title="Світла пам'ять">🕯️</span>` : '';
+
+          if (m.photo) {
+            card.innerHTML = `
+              ${eyelet}${memTag}
+              <img src="${m.photo}" alt="${escapeHtml(m.name)}" class="w-full h-full rounded-full object-cover" />
+              <div class="nameplate-tag absolute -bottom-3.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold max-w-[132px] sm:max-w-[152px] truncate">
+                <span class="text-[#7c5823]">${escapeHtml(m.role)}:</span> ${escapeHtml(m.name)}
+              </div>
+            `;
+          } else {
+            card.innerHTML = `
+              ${eyelet}${memTag}
+              <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.12em] font-semibold text-[#e5c377] truncate max-w-full">${escapeHtml(m.role)}</span>
+              <span class="font-serif-title text-sm sm:text-lg font-bold leading-tight mt-0.5 line-clamp-2 text-[#fbf4e4]">${escapeHtml(m.name)}</span>
+              ${m.dates ? `<span class="text-[9px] sm:text-[10px] text-[#d6be92] mt-0.5 truncate max-w-full">${escapeHtml(m.dates)}</span>` : ''}
+            `;
+          }
+          membersRow.appendChild(card);
+        });
+
+        if (editable) {
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.onclick = () => openMemberModal(gen.id, null);
+          addBtn.className = 'relative z-20 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#fbf6ec]/90 hover:bg-[#fbf6ec] border-2 border-dashed border-[#b88c3e] text-[#3b2714] text-lg sm:text-xl font-bold flex items-center justify-center shadow-lg transition hover:scale-110';
+          addBtn.title = 'Додати родича у це покоління';
+          addBtn.textContent = '+';
+          membersRow.appendChild(addBtn);
+        }
+
+        genRow.appendChild(membersRow);
+        container.appendChild(genRow);
+      });
+
+      requestAnimationFrame(drawOrganicBranches);
+    }
+
+    function drawOrganicBranches() {
+      if (!isWorkspaceActive || treeViewMode === 'list') return;
+      const svg = document.getElementById('branchesSvg');
+      const crown = document.getElementById('oakCanopy');
+      if (!svg || !crown) return;
+
+      const crownRect = crown.getBoundingClientRect();
+      if (crownRect.width === 0) return;
+
+      const z = currentZoom || 1;
+      const w = crownRect.width / z;
+      const h = crownRect.height / z;
+
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.innerHTML = '';
+
+      const coordsById = new Map();
+      const rows = treeData.generations.map((gen, genIdx) => {
+        const nodes = Array.from(document.querySelectorAll(`[data-member-id][data-gen-index="${genIdx}"]`));
+        return nodes.map(el => {
+          const r = el.getBoundingClientRect();
+          const pt = {
+            id: el.dataset.memberId,
+            x: (r.left + r.width / 2 - crownRect.left) / z,
+            y: (r.top + r.height / 2 - crownRect.top) / z
+          };
+          coordsById.set(pt.id, pt);
+          return pt;
+        });
+      }).filter(r => r.length > 0);
+
+      if (rows.length === 0) return;
+
+      const NS = 'http://www.w3.org/2000/svg';
+      const drawnPairs = new Set();
+
+      function addCurvedBranch(x1, y1, x2, y2, thickness = 4.5, isSpouse = false) {
+        const key = `${Math.round(x1)},${Math.round(y1)}-${Math.round(x2)},${Math.round(y2)}`;
+        const revKey = `${Math.round(x2)},${Math.round(y2)}-${Math.round(x1)},${Math.round(y1)}`;
+        if (drawnPairs.has(key) || drawnPairs.has(revKey)) return;
+        drawnPairs.add(key);
+
+        let d;
+        if (isSpouse) {
+          const lift = Math.min(26, Math.abs(x2 - x1) * 0.22);
+          const midX = (x1 + x2) / 2;
+          const midY = Math.min(y1, y2) - lift;
+          d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${midX.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        } else {
+          const midY = (y1 + y2) / 2;
+          d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        }
+
+        const shadow = document.createElementNS(NS, 'path');
+        shadow.setAttribute('d', d);
+        shadow.setAttribute('fill', 'none');
+        shadow.setAttribute('stroke', 'rgba(8, 16, 8, 0.55)');
+        shadow.setAttribute('stroke-width', (thickness + 2.5).toFixed(1));
+        shadow.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(shadow);
+
+        const branch = document.createElementNS(NS, 'path');
+        branch.setAttribute('d', d);
+        branch.setAttribute('fill', 'none');
+        branch.setAttribute('stroke', isSpouse ? '#8b632c' : '#6f4e2d');
+        branch.setAttribute('stroke-width', thickness.toFixed(1));
+        branch.setAttribute('stroke-linecap', 'round');
+        if (isSpouse) branch.setAttribute('stroke-dasharray', '7 5');
+        svg.appendChild(branch);
+
+        const highlight = document.createElementNS(NS, 'path');
+        highlight.setAttribute('d', d);
+        highlight.setAttribute('fill', 'none');
+        highlight.setAttribute('stroke', 'rgba(229, 195, 119, 0.42)');
+        highlight.setAttribute('stroke-width', Math.max(1.2, thickness * 0.32).toFixed(1));
+        highlight.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(highlight);
+
+        if (!isSpouse) {
+          const bx = ((x1 + x2) / 2).toFixed(1);
+          const by = ((y1 + y2) / 2).toFixed(1);
+          const leaf = document.createElementNS(NS, 'circle');
+          leaf.setAttribute('cx', bx);
+          leaf.setAttribute('cy', by);
+          leaf.setAttribute('r', '3.3');
+          leaf.setAttribute('fill', '#528047');
+          leaf.setAttribute('stroke', '#e5c377');
+          leaf.setAttribute('stroke-width', '0.9');
+          svg.appendChild(leaf);
+        }
+      }
+
+      const allMembers = treeData.generations.flatMap(g => g.members);
+      let hasExplicitLinks = false;
+
+      allMembers.forEach(m => {
+        const childPt = coordsById.get(m.id);
+        if (!childPt) return;
+
+        if (Array.isArray(m.parentIds) && m.parentIds.length > 0) {
+          m.parentIds.forEach(pid => {
+            const parentPt = coordsById.get(pid);
+            if (parentPt) {
+              hasExplicitLinks = true;
+              addCurvedBranch(parentPt.x, parentPt.y, childPt.x, childPt.y, 4.2, false);
+            }
+          });
+        }
+
+        if (m.spouseId) {
+          const spousePt = coordsById.get(m.spouseId);
+          if (spousePt) {
+            hasExplicitLinks = true;
+            addCurvedBranch(childPt.x, childPt.y, spousePt.x, spousePt.y, 3.2, true);
+          }
+        }
+      });
+
+      if (!hasExplicitLinks) {
+        for (let i = 0; i < rows.length - 1; i++) {
+          const upperRow = rows[i];
+          const lowerRow = rows[i + 1];
+          const branchWidth = 3.6 + i * 0.8;
+
+          if (lowerRow.length >= upperRow.length) {
+            lowerRow.forEach((lNode, idx) => {
+              const parentIdx = Math.min(
+                upperRow.length - 1,
+                Math.floor((idx * upperRow.length) / lowerRow.length)
+              );
+              const uNode = upperRow[parentIdx];
+              addCurvedBranch(uNode.x, uNode.y, lNode.x, lNode.y, branchWidth, false);
+            });
+          } else {
+            upperRow.forEach((uNode) => {
+              const sorted = [...lowerRow].sort((a, b) => Math.abs(a.x - uNode.x) - Math.abs(b.x - uNode.x));
+              sorted.slice(0, Math.min(2, sorted.length)).forEach(lNode => {
+                addCurvedBranch(uNode.x, uNode.y, lNode.x, lNode.y, branchWidth, false);
+              });
+            });
+          }
+        }
+      }
+
+      const bottomRow = rows[rows.length - 1];
+      const trunkTopX = w / 2;
+      const trunkTopY = h + 12;
+      bottomRow.forEach((node) => {
+        addCurvedBranch(node.x, node.y, trunkTopX, trunkTopY, 6.5, false);
+      });
+    }
+
+    window.addEventListener('resize', drawOrganicBranches);
+
+    // Плавне перетягування полотна мишкою та пальцем
+    const viewport = document.getElementById('treeViewport');
+
+    function getPanBounds() {
+      const vw = viewport.clientWidth || window.innerWidth;
+      const maxX = Math.max(140, Math.round(vw * 0.45 * currentZoom));
+      return { minX: -maxX, maxX: maxX, minY: -220, maxY: 260 };
+    }
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button, input, textarea, label, select')) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+      isPanning = true;
+      activePointerId = e.pointerId;
+      hasDragged = false;
+      pointerOriginX = e.clientX;
+      pointerOriginY = e.clientY;
+      panStartX = e.clientX - panX;
+      panStartY = e.clientY - panY;
+      viewport.classList.add('is-panning');
+
+      try {
+        viewport.setPointerCapture(e.pointerId);
+      } catch {}
+    }, { passive: true });
+
+    viewport.addEventListener('pointermove', (e) => {
+      if (!isPanning || e.pointerId !== activePointerId) return;
+      if (e.cancelable) e.preventDefault();
+
+      const dxFromOrigin = e.clientX - pointerOriginX;
+      const dyFromOrigin = e.clientY - pointerOriginY;
+      if (Math.hypot(dxFromOrigin, dyFromOrigin) > 6) {
+        hasDragged = true;
+      }
+
+      const bounds = getPanBounds();
+      const rawX = e.clientX - panStartX;
+      const rawY = e.clientY - panStartY;
+
+      panX = Math.max(bounds.minX, Math.min(bounds.maxX, rawX));
+      panY = Math.max(bounds.minY, Math.min(bounds.maxY, rawY));
+      applyCanvasTransform();
+    }, { passive: false });
+
+    function stopPanning(e) {
+      if (!isPanning) return;
+      if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+
+      isPanning = false;
+      viewport.classList.remove('is-panning');
+      if (activePointerId !== null) {
+        try {
+          if (viewport.hasPointerCapture(activePointerId)) {
+            viewport.releasePointerCapture(activePointerId);
+          }
+        } catch {}
+      }
+      activePointerId = null;
+      setTimeout(() => { hasDragged = false; }, 30);
+    }
+
+    viewport.addEventListener('pointerup', stopPanning);
+    viewport.addEventListener('pointercancel', stopPanning);
+
+    function openViewModal(genId, memberId) {
+      const genIdx = treeData.generations.findIndex(g => g.id === genId);
+      const gen = treeData.generations[genIdx];
+      const m = gen?.members.find(x => x.id === memberId);
+      if (!m) return;
+
+      viewingContext = { genId, memberId };
+      document.getElementById('viewRole').textContent = m.role || 'Родина';
+      document.getElementById('viewName').textContent = m.name || '';
+      document.getElementById('viewDates').textContent = m.dates ? `Роки життя: ${m.dates}` : 'Дати не вказано';
+
+      const badgesRow = document.getElementById('viewBadgesRow');
+      const roleSpan = document.getElementById('viewRole');
+      badgesRow.innerHTML = '';
+      badgesRow.appendChild(roleSpan);
+      getMemberBadges(m, genIdx).forEach(b => {
+        const sp = document.createElement('span');
+        sp.className = `text-[10px] font-semibold border px-2 py-0.5 rounded-full ${b.cls}`;
+        sp.textContent = b.text;
+        badgesRow.appendChild(sp);
+      });
+
+      const hasBirthplace = Boolean(m.birthplace && m.birthplace.trim());
+      const hasOccupation = Boolean(m.occupation && m.occupation.trim());
+      document.getElementById('viewMetaGrid').classList.toggle('hidden', !hasBirthplace && !hasOccupation);
+      document.getElementById('viewBirthplaceBox').classList.toggle('hidden', !hasBirthplace);
+      document.getElementById('viewOccupationBox').classList.toggle('hidden', !hasOccupation);
+      if (hasBirthplace) document.getElementById('viewBirthplace').textContent = m.birthplace.trim();
+      if (hasOccupation) document.getElementById('viewOccupation').textContent = m.occupation.trim();
+
+      const hasQuote = Boolean(m.quote && m.quote.trim());
+      document.getElementById('viewQuoteBox').classList.toggle('hidden', !hasQuote);
+      if (hasQuote) document.getElementById('viewQuote').textContent = m.quote.trim();
+
+      document.getElementById('viewStory').textContent = m.story?.trim() ? m.story.trim() : 'Історія життя ще не додана.';
+
+      const portraitWrap = document.getElementById('viewPortraitWrap');
+      if (m.photo) {
+        portraitWrap.innerHTML = `<img src="${m.photo}" alt="${escapeHtml(m.name)}" class="w-20 h-20 rounded-full object-cover border-4 border-[#b88c3e] shadow-md" />`;
+      } else {
+        portraitWrap.innerHTML = `<div class="w-20 h-20 rounded-full engraved-medallion flex items-center justify-center font-serif-title text-2xl font-bold text-[#e5c377]">${escapeHtml((m.name || '?')[0].toUpperCase())}</div>`;
+      }
+
+      const gallerySec = document.getElementById('viewGallerySection');
+      const galleryGrid = document.getElementById('viewGalleryGrid');
+      galleryGrid.innerHTML = '';
+      if (Array.isArray(m.gallery) && m.gallery.length > 0) {
+        gallerySec.classList.remove('hidden');
+        m.gallery.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white border border-[#c7b28e] rounded-xl overflow-hidden shadow-sm cursor-pointer';
+          card.onclick = () => openLightbox(genId, memberId, idx);
+          card.innerHTML = `<img src="${item.url}" class="w-full h-28 object-cover" /><p class="text-[11px] p-1.5 text-[#5c4830] truncate">${escapeHtml(item.caption || 'Натисніть')}</p>`;
+          galleryGrid.appendChild(card);
+        });
+      } else {
+        gallerySec.classList.add('hidden');
+      }
+
+      renderMemberNotes(m);
+      document.getElementById('editFromViewBtn').classList.toggle('hidden', !canEditTree());
+      document.getElementById('viewMemberModal').classList.remove('hidden');
+    }
+
+    function renderMemberNotes(m) {
+      const list = document.getElementById('memberNotesList');
+      const notes = m.notes || [];
+      list.innerHTML = notes.length
+        ? notes.map(n => `<div class="bg-[#f7f0e2] border border-[#e3d4b8] rounded-lg p-2.5 text-xs"><span class="font-bold text-[#24180d]">${escapeHtml(n.author || 'Рідні')}:</span> ${escapeHtml(n.text)}</div>`).join('')
+        : `<p class="text-[11px] text-[#695236]">Поки немає приміток від рідних.</p>`;
+    }
+
+    function addMemberNote() {
+      const { genId, memberId } = viewingContext;
+      const gen = treeData.generations.find(g => g.id === genId);
+      const m = gen?.members.find(x => x.id === memberId);
+      if (!m) return;
+      const author = document.getElementById('noteAuthorInput').value.trim() || 'Рідні';
+      const text = document.getElementById('noteTextInput').value.trim();
+      if (!text) return;
+      m.notes = m.notes || [];
+      m.notes.push({ author, text, date: new Date().toLocaleDateString('uk-UA') });
+      document.getElementById('noteTextInput').value = '';
+      logActivity(`Додано спогад для ${m.name}`);
+      saveData();
+      renderMemberNotes(m);
+    }
+
+    function closeViewModal() {
+      document.getElementById('viewMemberModal').classList.add('hidden');
+    }
+
+    function switchViewToEdit() {
+      const { genId, memberId } = viewingContext;
+      closeViewModal();
+      openMemberModal(genId, memberId);
+    }
+
+    function openLightbox(genId, memberId, idx) {
+      const gen = treeData.generations.find(g => g.id === genId);
+      const item = gen?.members.find(x => x.id === memberId)?.gallery?.[idx];
+      if (!item) return;
+      openSimpleLightbox(item.url, item.caption || '');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    function populateRelationSelects(currentMemberId, selectedParents = [], selectedSpouse = '') {
+      const parentsSel = document.getElementById('memberParentsSelect');
+      const spouseSel = document.getElementById('memberSpouseSelect');
+      const others = treeData.generations.flatMap(g => g.members).filter(x => x.id !== currentMemberId);
+
+      parentsSel.innerHTML = others.map(o =>
+        `<option value="${escapeHtml(o.id)}" ${selectedParents.includes(o.id) ? 'selected' : ''}>${escapeHtml(o.role)}: ${escapeHtml(o.name)}</option>`
+      ).join('');
+
+      spouseSel.innerHTML = `<option value="">— Не обрано —</option>` + others.map(o =>
+        `<option value="${escapeHtml(o.id)}" ${selectedSpouse === o.id ? 'selected' : ''}>${escapeHtml(o.role)}: ${escapeHtml(o.name)}</option>`
+      ).join('');
+    }
+
+    function addGeneration(position) {
+      if (!canEditTree()) return;
+      const title = prompt('Назва нового покоління:', 'Нове покоління');
+      if (!title) return;
+      const newGen = { id: 'gen-' + Date.now(), title: title.trim(), members: [] };
+      if (position === 'top') treeData.generations.unshift(newGen);
+      else treeData.generations.push(newGen);
+      logActivity(`Додано покоління «${title.trim()}»`);
+      saveData();
+      renderCodex();
+      renderTree();
+    }
+
+    function renameGeneration(genId) {
+      if (!canEditTree()) return;
+      const gen = treeData.generations.find(g => g.id === genId);
+      if (!gen) return;
+      const newTitle = prompt('Нова назва покоління:', gen.title);
+      if (newTitle && newTitle.trim()) {
+        gen.title = newTitle.trim();
+        saveData();
+        renderTree();
+      }
+    }
+
+    function deleteGeneration(genId) {
+      if (!canEditTree()) return;
+      if (treeData.generations.length <= 1) {
+        alert('Повинно залишитися хоча б одне покоління.');
+        return;
+      }
+      if (!confirm('Видалити це покоління разом з усіма записами в ньому?')) return;
+      treeData.generations = treeData.generations.filter(g => g.id !== genId);
+      saveData();
+      renderCodex();
+      renderTree();
+    }
+
+    function openMemberModal(genId, memberId) {
+      if (!canEditTree()) {
+        openViewModal(genId, memberId);
+        return;
+      }
+      document.getElementById('editGenId').value = genId;
+      document.getElementById('editMemberId').value = memberId || '';
+      const delBtn = document.getElementById('deleteMemberBtn');
+
+      if (memberId) {
+        const gen = treeData.generations.find(g => g.id === genId);
+        const m = gen.members.find(x => x.id === memberId);
+        document.getElementById('modalTitle').textContent = `${m.role} — ${m.name}`;
+        document.getElementById('memberRole').value = m.role;
+        document.getElementById('memberName').value = m.name;
+        document.getElementById('memberDates').value = m.dates || '';
+        document.getElementById('memberBirthplace').value = m.birthplace || '';
+        document.getElementById('memberOccupation').value = m.occupation || '';
+        document.getElementById('memberQuote').value = m.quote || '';
+        document.getElementById('memberDeceased').checked = Boolean(m.deceased);
+        document.getElementById('memberCollapsed').checked = Boolean(m.collapsed);
+        document.getElementById('memberStory').value = m.story || '';
+        tempMainPhoto = m.photo || '';
+        tempGallery = m.gallery ? [...m.gallery] : [];
+        populateRelationSelects(m.id, m.parentIds || [], m.spouseId || '');
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('modalTitle').textContent = 'Додати члена родини';
+        document.getElementById('memberForm').reset();
+        tempMainPhoto = '';
+        tempGallery = [];
+        populateRelationSelects(null, [], '');
+        delBtn.classList.add('hidden');
+      }
+
+      updateMainPhotoUI();
+      renderGalleryUI();
+      document.getElementById('memberModal').classList.remove('hidden');
+    }
+
+    function closeMemberModal() {
+      document.getElementById('memberModal').classList.add('hidden');
+    }
+
+    document.getElementById('memberForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!canEditTree()) return;
+      const genId = document.getElementById('editGenId').value;
+      const memberId = document.getElementById('editMemberId').value;
+      const gen = treeData.generations.find(g => g.id === genId);
+      const existing = memberId ? gen.members.find(x => x.id === memberId) : null;
+
+      const selectedParents = Array.from(document.getElementById('memberParentsSelect').selectedOptions).map(o => o.value);
+      const selectedSpouse = document.getElementById('memberSpouseSelect').value;
+
+      const memberObj = {
+        id: memberId || 'm-' + Date.now(),
+        role: document.getElementById('memberRole').value.trim(),
+        name: document.getElementById('memberName').value.trim(),
+        dates: document.getElementById('memberDates').value.trim(),
+        birthplace: document.getElementById('memberBirthplace').value.trim(),
+        occupation: document.getElementById('memberOccupation').value.trim(),
+        quote: document.getElementById('memberQuote').value.trim(),
+        deceased: document.getElementById('memberDeceased').checked,
+        collapsed: document.getElementById('memberCollapsed').checked,
+        parentIds: selectedParents,
+        spouseId: selectedSpouse,
+        story: document.getElementById('memberStory').value.trim(),
+        photo: tempMainPhoto,
+        gallery: tempGallery,
+        notes: existing?.notes || []
+      };
+
+      if (memberId) {
+        const idx = gen.members.findIndex(x => x.id === memberId);
+        gen.members[idx] = memberObj;
+        logActivity(`Оновлено картку: ${memberObj.name}`);
+      } else {
+        gen.members.push(memberObj);
+        logActivity(`Додано людину: ${memberObj.name}`);
+      }
+
+      saveData();
+      renderTree();
+      closeMemberModal();
+    });
+
+    function deleteCurrentMember() {
+      if (!canEditTree()) return;
+      if (!confirm('Видалити цього члена родини?')) return;
+      const genId = document.getElementById('editGenId').value;
+      const memberId = document.getElementById('editMemberId').value;
+      const gen = treeData.generations.find(g => g.id === genId);
+      gen.members = gen.members.filter(x => x.id !== memberId);
+      logActivity('Видалено запис члена родини');
+      saveData();
+      renderTree();
+      closeMemberModal();
+    }
+
+    function compressImage(file, maxSize = 320, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = (h * maxSize) / w; w = maxSize; }
+            else if (h > maxSize) { w = (w * maxSize) / h; h = maxSize; }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const dropzone = document.getElementById('mainPhotoDropzone');
+    const mainPhotoInput = document.getElementById('mainPhotoInput');
+
+    dropzone.addEventListener('click', () => mainPhotoInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dropzone-active'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dropzone-active'));
+    dropzone.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dropzone-active');
+      if (e.dataTransfer.files[0]) {
+        tempMainPhoto = await compressImage(e.dataTransfer.files[0]);
+        updateMainPhotoUI();
+      }
+    });
+    mainPhotoInput.addEventListener('change', async (e) => {
+      if (e.target.files[0]) {
+        tempMainPhoto = await compressImage(e.target.files[0]);
+        updateMainPhotoUI();
+      }
+    });
+
+    function removeMainPhoto(e) {
+      e.stopPropagation();
+      tempMainPhoto = '';
+      mainPhotoInput.value = '';
+      updateMainPhotoUI();
+    }
+
+    function updateMainPhotoUI() {
+      const wrap = document.getElementById('mainPhotoPreviewWrap');
+      const hint = document.getElementById('mainPhotoHint');
+      if (tempMainPhoto) {
+        document.getElementById('mainPhotoPreview').src = tempMainPhoto;
+        wrap.classList.remove('hidden');
+        hint.classList.add('hidden');
+      } else {
+        wrap.classList.add('hidden');
+        hint.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('galleryPhotoInput').addEventListener('change', async (e) => {
+      if (!e.target.files[0]) return;
+      if (tempGallery.length >= 3) {
+        alert('Можна додати максимум 3 пам\'ятні світлини.');
+        return;
+      }
+      const dataUrl = await compressImage(e.target.files[0], 420, 0.7);
+      const caption = prompt('Підпис до фото (необов\'язково):', '') || '';
+      tempGallery.push({ url: dataUrl, caption });
+      e.target.value = '';
+      renderGalleryUI();
+    });
+
+    function renderGalleryUI() {
+      const box = document.getElementById('galleryContainer');
+      box.innerHTML = '';
+      tempGallery.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'relative border border-[#c7b28e] rounded-lg overflow-hidden bg-white';
+        div.innerHTML = `
+          <img src="${item.url}" class="w-full h-24 object-cover" />
+          <p class="text-[10px] p-1 truncate text-[#5c4830]">${escapeHtml(item.caption || 'Без підпису')}</p>
+          <button type="button" onclick="removeGalleryItem(${idx})"
+            class="absolute top-1 right-1 bg-black/65 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">&times;</button>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function removeGalleryItem(idx) {
+      tempGallery.splice(idx, 1);
+      renderGalleryUI();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderTree);
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(1.5, Math.max(0.5, +(currentZoom + delta).toFixed(2)));
+      applyCanvasTransform();
+    }
+    function resetView() {
+      currentZoom = 1;
+      panX = 0;
+      panY = 0;
+      applyCanvasTransform();
+    }
+    function applyCanvasTransform() {
+      document.getElementById('treeCanvas').style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${currentZoom})`;
+      document.getElementById('zoomLabel').textContent = Math.round(currentZoom * 100) + '%';
+      const minimap = document.getElementById('minimapBox');
+      const ind = document.getElementById('minimapViewportIndicator');
+      if (currentZoom !== 1 || panX !== 0 || panY !== 0) {
+        minimap.classList.remove('hidden');
+        const tx = Math.max(0, Math.min(60, 24 - panX * 0.04));
+        const ty = Math.max(0, Math.min(20, 8 - panY * 0.03));
+        ind.style.transform = `translate(${tx}px, ${ty}px) scale(${(1 / currentZoom).toFixed(2)})`;
+      } else {
+        minimap.classList.add('hidden');
+      }
+      requestAnimationFrame(drawOrganicBranches);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rodove-derevo-backup.json';
+      a.click();
+      localStorage.setItem('ft_last_backup_ts', String(Date.now()));
+    }
+
+    function importJSON(e) {
+      if (!canEditTree()) {
+        alert('У режимі перегляду імпорт недоступний.');
+        e.target.value = '';
+        return;
+      }
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.generations) throw new Error();
+          treeData = normalizeTreeData(parsed);
+          logActivity('Імпортовано резервну копію JSON');
+          saveData();
+          enterTreeWorkspace();
+          alert('Дерево успішно імпортовано!');
+        } catch {
+          alert('Невірний формат JSON файлу.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function openInviteModal() {
+      document.getElementById('inviteUrlText').textContent = window.location.href;
+      document.getElementById('inviteModal').classList.remove('hidden');
+    }
+
+    function closeInviteModal() {
+      document.getElementById('inviteModal').classList.add('hidden');
+    }
+
+    async function copyInviteText() {
+      const text = `Запрошуємо до родового дерева: ${window.location.href}\nВідкрийте сайт → «Увійти / Реєстрація» → «Вхід за шифром родини».`;
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('Текст запрошення скопійовано!');
+      } catch {
+        prompt('Скопіюйте запрошення:', text);
+      }
+    }
+
+    function switchAuthTab(tab) {
+      const personalTab = document.getElementById('tabPersonalBtn');
+      const familyTab = document.getElementById('tabFamilyBtn');
+      const personalForm = document.getElementById('authForm');
+      const familyForm = document.getElementById('familyAuthForm');
+
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('familyAuthError').classList.add('hidden');
+
+      if (tab === 'family') {
+        familyTab.className = 'py-2 rounded-lg bg-[#fcf8f0] text-[#24180d] shadow-sm transition';
+        personalTab.className = 'py-2 rounded-lg text-[#695236] hover:text-[#24180d] transition';
+        familyForm.classList.remove('hidden');
+        personalForm.classList.add('hidden');
+      } else {
+        personalTab.className = 'py-2 rounded-lg bg-[#fcf8f0] text-[#24180d] shadow-sm transition';
+        familyTab.className = 'py-2 rounded-lg text-[#695236] hover:text-[#24180d] transition';
+        personalForm.classList.remove('hidden');
+        familyForm.classList.add('hidden');
+      }
+    }
+
+    function openAuthModal(defaultTab = 'personal') {
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('familyAuthError').classList.add('hidden');
+      document.getElementById('adminCodeError').classList.add('hidden');
+
+      if (currentUser) {
+        document.getElementById('loggedInView').classList.remove('hidden');
+        document.getElementById('authFormsWrapper').classList.add('hidden');
+        document.getElementById('loggedInEmail').textContent = isFamilySession()
+          ? `Родина ${FAMILY_CONFIG.familyName}`
+          : currentUser.email;
+
+        const adminBox = document.getElementById('adminCodeBox');
+        const privText = document.getElementById('editPrivilegeText');
+        if (isFamilySession() && FAMILY_CONFIG.adminEditCode && !familyEditUnlocked) {
+          adminBox.classList.remove('hidden');
+          privText.textContent = '👁 Режим «Тільки перегляд». Введіть шифр редагування, щоб змінювати дерево.';
+        } else {
+          adminBox.classList.add('hidden');
+          privText.textContent = '☁️ Усі зміни зберігаються у хмарній базі Firebase.';
+        }
+      } else {
+        document.getElementById('loggedInView').classList.add('hidden');
+        document.getElementById('authFormsWrapper').classList.remove('hidden');
+        switchAuthTab(defaultTab);
+      }
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.add('hidden');
+    }
+
+    async function handleAuth(mode) {
+      const err = document.getElementById('authError');
+      err.classList.add('hidden');
+
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      if (!email || pass.length < 6) {
+        err.textContent = 'Введіть коректний email та пароль (від 6 символів).';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        if (mode === 'register') {
+          const guestSnapshot = localStorage.getItem('ft_data_guest');
+          await createUserWithEmailAndPassword(auth, email, pass);
+          if (hasGuestModifications(guestSnapshot)) {
+            treeData = await decodeStoredTree(JSON.parse(guestSnapshot));
+            await writeTreeToCloud(doc(db, 'familyTrees', auth.currentUser.uid));
+            localStorage.removeItem('ft_data_guest');
+            enterTreeWorkspace();
+          }
+        } else {
+          await signInWithEmailAndPassword(auth, email, pass);
+        }
+        closeAuthModal();
+      } catch (e) {
+        const messages = {
+          'auth/email-already-in-use': 'Цей email вже зареєстрований. Натисніть «Увійти».',
+          'auth/invalid-credential': 'Невірний email або пароль.',
+          'auth/weak-password': 'Пароль занадто простий (мінімум 6 символів).',
+          'auth/invalid-email': 'Некоректний формат email.'
+        };
+        err.textContent = messages[e.code] || ('Помилка: ' + e.message);
+        err.classList.remove('hidden');
+      }
+    }
+
+    async function handleFamilyLogin() {
+      const err = document.getElementById('familyAuthError');
+      err.classList.add('hidden');
+
+      const enteredCode = document.getElementById('familyLocalPassword').value.trim();
+      const customCode = localStorage.getItem('ft_family_share_code') || FAMILY_CONFIG.localFamilyCode;
+      if (!enteredCode || (enteredCode !== customCode && enteredCode !== FAMILY_CONFIG.localFamilyCode)) {
+        err.textContent = 'Невірний шифр родини.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        await signInWithEmailAndPassword(auth, FAMILY_CONFIG.firebaseEmail, FAMILY_CONFIG.firebasePassword);
+        document.getElementById('familyLocalPassword').value = '';
+        closeAuthModal();
+      } catch (e) {
+        err.textContent = 'Не вдалося увійти в родинний акаунт: ' + e.message;
+        err.classList.remove('hidden');
+      }
+    }
+
+    function unlockFamilyEditing() {
+      const input = document.getElementById('adminEditInput');
+      const err = document.getElementById('adminCodeError');
+      if (input.value === FAMILY_CONFIG.adminEditCode) {
+        familyEditUnlocked = true;
+        input.value = '';
+        err.classList.add('hidden');
+        showSyncStatus('☁️ Збережено');
+        updateAuthUI();
+        enterTreeWorkspace();
+        closeAuthModal();
+      } else {
+        err.textContent = 'Невірний шифр редагування.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    async function logout() {
+      familyEditUnlocked = false;
+      isWorkspaceActive = false;
+      isDemoPreview = false;
+      await signOut(auth);
+      document.getElementById('syncBadge').classList.add('hidden');
+      closeAuthModal();
+    }
+
+    function updateAuthUI() {
+      const status = document.getElementById('userStatusText');
+      const title = document.getElementById('siteTitle');
+      const btn = document.getElementById('authBtn');
+      const backBtn = document.getElementById('backToTreeBtn');
+
+      if (isDemoPreview) {
+        title.textContent = 'Родове Дерево · Приклад';
+        status.textContent = 'Перегляд зразкового дерева (4 покоління)';
+        btn.textContent = 'Увійти / Реєстрація';
+        if (!isWorkspaceActive) backBtn.textContent = 'Перейти до дерева →';
+      } else if (currentUser && isFamilySession()) {
+        title.textContent = `Родове Дерево · Родина ${FAMILY_CONFIG.familyName}`;
+        status.textContent = canEditTree()
+          ? `Спільний сімейний архів родини ${FAMILY_CONFIG.familyName}`
+          : `Родина ${FAMILY_CONFIG.familyName} · Режим перегляду`;
+        btn.textContent = 'Профіль';
+        if (!isWorkspaceActive) backBtn.textContent = 'До мого дерева →';
+      } else if (currentUser) {
+        title.textContent = 'Родове Дерево';
+        status.textContent = `Хмарний архів: ${currentUser.email}`;
+        btn.textContent = 'Профіль';
+        if (!isWorkspaceActive) backBtn.textContent = 'До мого дерева →';
+      } else {
+        title.textContent = 'Родове Дерево';
+        status.textContent = 'Гостьовий режим — увійдіть або оберіть родину';
+        btn.textContent = 'Увійти / Реєстрація';
+        if (!isWorkspaceActive) backBtn.textContent = 'Перейти до дерева →';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    Object.assign(window, {
+      showLandingPage, enterTreeWorkspace, switchLandingTab, copyShareLink, toggleMoreDefinition,
+      openDemoTreePreview, switchArchiveSection, setTreeViewMode, toggleTheme,
+      openCipherModal, closeCipherModal, saveCipherSettings,
+      editFamilyCodex, addTimelineEvent, deleteTimelineEvent,
+      openSimpleLightbox, addRelicItem, deleteRelic, addRecipeItem, deleteRecipe,
+      calculateRelationship, renderComparePortraits, addMemberNote,
+      openInviteModal, closeInviteModal, copyInviteText,
+      changeZoom, resetView, exportJSON, importJSON,
+      switchAuthTab, openAuthModal, closeAuthModal, handleAuth, handleFamilyLogin, unlockFamilyEditing, logout,
+      addGeneration, renameGeneration, deleteGeneration,
+      openViewModal, closeViewModal, switchViewToEdit, openLightbox, closeLightbox,
+      openMemberModal, closeMemberModal, removeMainPhoto,
+      deleteCurrentMember, removeGalleryItem
+    });
+  </script>
+</body>
+</html>
