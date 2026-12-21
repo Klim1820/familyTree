@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Родове Дерево</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -613,6 +613,49 @@
         min-height: 0 !important;
       }
     }
+    /* Екран завантаження / входу маршруту дерева */
+    .tree-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: radial-gradient(ellipse at 50% 0%, #fbf6ec 0%, #efe4cf 60%, #dccaa8 100%);
+    }
+    .tree-gate.hidden { display: none; }
+    body.theme-night .tree-gate { background: radial-gradient(ellipse at 50% 0%, #1d2a1f 0%, #101511 70%); }
+    .tree-gate-card {
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      background: #fcf8f0;
+      border: 2px solid #b59763;
+      border-radius: 20px;
+      padding: 28px 22px;
+      box-shadow: 0 18px 40px rgba(36, 24, 13, 0.25);
+    }
+    .tree-gate-spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 3px solid #e3d4b8;
+      border-top-color: #234229;
+      animation: treeGateSpin 0.9s linear infinite;
+    }
+    .tree-gate-spinner.hidden { display: none; }
+    @keyframes treeGateSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .tree-gate-spinner { animation-duration: 2.4s; } }
+
+    /* iOS Safari: окрема сторінка дерева не «їде» і не пружинить */
+    body.tree-page {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      overflow: hidden;
+    }
   </style>
 </head>
 <body>
@@ -655,7 +698,7 @@
           🌙
         </button>
 
-        <button type="button" onclick="openCipherModal()"
+        <button type="button" id="cipherBtn" onclick="openCipherModal()"
           class="px-2.5 py-1.5 text-xs font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#382716] rounded-lg border border-[#c4ae88] transition" title="Шифр та приватність дерева">
           🔐 Шифр
         </button>
@@ -694,12 +737,12 @@
           </label>
         </div>
 
-        <a id="openTreePageBtn" href="tree.html" onclick="event.preventDefault(); goToTreePage();"
+        <a id="openTreePageBtn" href="/tree" onclick="event.preventDefault(); goToTreePage();"
           class="px-3.5 py-1.5 text-xs font-bold bg-[#b88c3e] hover:bg-[#a67c33] text-[#23170d] border border-[#6e4e1a] rounded-lg shadow-sm transition no-underline">
           🌳 Перейти до дерева
         </a>
         <button id="authBtn" onclick="openAuthModal()" class="px-3 py-1.5 text-xs font-semibold bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] rounded-lg shadow-sm transition">
-          Увійти / Реєстрація
+          Увійти
         </button>
       </div>
     </div>
@@ -755,13 +798,9 @@
       </div>
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-        <button type="button" onclick="openAuthModal('personal')"
+        <button type="button" onclick="openAuthModal()"
           class="px-6 py-3 text-sm font-semibold bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] rounded-xl shadow-md transition hover:-translate-y-0.5">
-          Створити своє дерево
-        </button>
-        <button type="button" onclick="openAuthModal('family')"
-          class="px-6 py-3 text-sm font-semibold bg-[#3e2817] hover:bg-[#2a1b0f] text-[#f9f2e4] border border-[#9e7c44] rounded-xl shadow-md transition hover:-translate-y-0.5">
-          Увійти за шифром родини
+          Увійти до родинного архіву
         </button>
         <button type="button" onclick="openDemoTreePreview()"
           class="px-5 py-3 text-sm font-semibold bg-[#f3ead8] hover:bg-[#e7d9be] text-[#291e14] border border-[#b59763] rounded-xl shadow-sm transition">
@@ -785,7 +824,7 @@
           <div class="step-roman w-11 h-11 rounded-xl font-serif-title text-xl font-bold flex items-center justify-center shrink-0">I</div>
           <div>
             <h4 class="font-bold text-sm text-[#24180d]">Оберіть простір</h4>
-            <p class="text-xs text-[#52402b] mt-1 leading-relaxed">Почніть у гостьовому режимі, створіть власний хмарний акаунт або увійдіть за родинним шифром.</p>
+            <p class="text-xs text-[#52402b] mt-1 leading-relaxed">Почніть у гостьовому режимі або увійдіть до родинного архіву за email і паролем.</p>
           </div>
         </div>
         <div class="feature-card rounded-2xl p-5 flex items-start gap-4">
@@ -799,7 +838,7 @@
           <div class="step-roman w-11 h-11 rounded-xl font-serif-title text-xl font-bold flex items-center justify-center shrink-0">III</div>
           <div>
             <h4 class="font-bold text-sm text-[#24180d]">Захистіть і поділіться</h4>
-            <p class="text-xs text-[#52402b] mt-1 leading-relaxed">Задайте свій шифр для доступу рідних або роздрукуйте готовий плакат у PDF.</p>
+            <p class="text-xs text-[#52402b] mt-1 leading-relaxed">Покажіть дерево рідним зі свого пристрою або роздрукуйте готовий плакат у PDF.</p>
           </div>
         </div>
       </div>
@@ -834,7 +873,7 @@
           Спільний простір для всієї родини
         </h3>
         <p id="card2Text" class="mt-2.5 text-sm text-[#52402b] leading-relaxed">
-          Надішліть рідним одне посилання та шифр доступу — і кожен зможе відкрити дерево зі свого смартфона, переглянути історії близьких або доповнити сімейний архів.
+          Один хмарний архів роду: відкривайте дерево зі смартфона чи комп’ютера, переглядайте історії близьких і доповнюйте сімейний архів.
         </p>
       </article>
 
@@ -849,7 +888,7 @@
           Шифрування та приватність
         </h3>
         <p id="card3Text" class="mt-2.5 text-sm text-[#52402b] leading-relaxed">
-          Кожен користувач створює власне дерево у хмарі, може зашифрувати дані своїм ключем та задати власний шифр для доступу родичів.
+          Хмарний архів доступний лише власнику облікового запису: правила бази даних закривають його від сторонніх.
         </p>
       </article>
     </div>
@@ -872,7 +911,7 @@
 
         <blockquote class="story-quote-card rounded-2xl p-5 flex flex-col justify-between">
           <p class="text-xs sm:text-sm italic text-[#3b2916] leading-relaxed">
-            «Створили свій родинний шифр і скинули посилання рідним у месенджер: кожен подивився зі свого телефону та дописав спогад у картку».
+            «Відкрили дерево на телефоні за святковим столом — і бабуся одразу пригадала, хто є хто на старих світлинах».
           </p>
           <footer class="mt-4 pt-2.5 border-t border-[#e3d4b8] text-[11px] font-semibold text-[#7c5823]">
             Доступ для родини · Зв’язок поколінь
@@ -881,7 +920,7 @@
 
         <blockquote class="story-quote-card rounded-2xl p-5 flex flex-col justify-between">
           <p class="text-xs sm:text-sm italic text-[#3b2916] leading-relaxed">
-            «Друзі теж створили свої дерева, задали власні шифри для своїх сімей і зберігають історію кожного роду окремо та приватно».
+            «Архів закритий для сторонніх: дерево бачить лише той, хто має вхід до облікового запису роду».
           </p>
           <footer class="mt-4 pt-2.5 border-t border-[#e3d4b8] text-[11px] font-semibold text-[#7c5823]">
             Окремі родові гілки · Приватність
@@ -942,21 +981,21 @@
     <div class="max-w-5xl mx-auto px-4 pt-14">
       <div class="text-center mb-8">
         <h3 class="font-serif-title text-3xl sm:text-4xl font-bold text-[#24180d]">Безпека, конфіденційність та часті запитання</h3>
-        <p class="text-sm text-[#5c4830] mt-2">Як захищені акаунти, шифри та сімейні дані.</p>
+        <p class="text-sm text-[#5c4830] mt-2">Як захищені акаунти та сімейні дані.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="feature-card rounded-2xl p-5">
-          <h4 class="font-bold text-sm text-[#24180d] mb-1.5">Як працює шифр для родичів і друзів?</h4>
+          <h4 class="font-bold text-sm text-[#24180d] mb-1.5">Хто бачить родинне дерево?</h4>
           <p class="text-xs sm:text-sm text-[#52402b] leading-relaxed">
-            Ви задаєте власний родинний шифр і надсилаєте рідним посилання та шифр. Друзі теж створюють свої дерева та задають власні шифри для своїх сімей.
+            Хмарне дерево відкривається лише після входу в обліковий запис власника архіву. Гостьовий режим зберігає чернетку тільки у вашому браузері.
           </p>
         </div>
 
         <div class="feature-card rounded-2xl p-5">
           <h4 class="font-bold text-sm text-[#24180d] mb-1.5">Як захищені дані у профілі?</h4>
           <p class="text-xs sm:text-sm text-[#52402b] leading-relaxed">
-            Доступ у хмарі прив'язаний до облікового запису Firebase Auth, а за бажанням у розділі «🔐 Шифр» можна увімкнути AES-GCM шифрування вмісту вашого дерева ключем доступу.
+            Доступ у хмарі прив'язаний до облікового запису Firebase Auth і захищений правилами Firestore. Для гостьової чернетки у браузері можна увімкнути AES-GCM шифрування у розділі «🔐 Шифр».
           </p>
         </div>
 
@@ -1269,7 +1308,7 @@
 
       <div>
         <label class="block text-xs font-semibold text-[#5c4830] mb-1">Власний шифр доступу до цього дерева</label>
-        <input id="customTreeCipherInput" type="password" placeholder="Наприклад: Klymenko2026 або свій шифр..."
+        <input id="customTreeCipherInput" type="password" placeholder="Ваш власний ключ шифрування..."
           class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
       </div>
 
@@ -1374,7 +1413,7 @@
       <div class="p-4 rounded-xl bg-[#f7f0e2] border border-[#c7b28e] space-y-2 text-xs">
         <p class="font-bold text-sm text-[#24180d]">🌿 Родове Дерево</p>
         <p>Посилання: <span id="inviteUrlText" class="font-mono break-all text-[#234229]"></span></p>
-        <p>Вхід: відкрийте сайт → <strong>Увійти / Реєстрація</strong> → вкладка <strong>Вхід за шифром родини</strong> та введіть ваш родинний шифр.</p>
+        <p>Вхід: відкрийте сайт → <strong>Увійти</strong> → email і пароль облікового запису архіву.</p>
       </div>
       <div class="flex justify-end gap-2">
         <button type="button" onclick="copyInviteText()" class="px-4 py-2 text-xs font-semibold bg-[#234229] text-[#f9f2e4] rounded-lg">Скопіювати запрошення</button>
@@ -1492,6 +1531,7 @@
             </label>
           </div>
           <div id="galleryContainer" class="grid grid-cols-3 gap-2"></div>
+          <p id="photoSizeInfo" class="text-[11px] text-[#6e583b] mt-1.5"></p>
         </div>
 
         <div class="flex items-center justify-between pt-4 border-t border-[#dccaa8]">
@@ -1523,85 +1563,46 @@
       <div id="loggedInView" class="hidden space-y-4">
         <p class="text-sm">Ви увійшли як <strong id="loggedInEmail"></strong>.</p>
         <p id="editPrivilegeText" class="text-xs text-[#234229]"></p>
-
-        <div id="adminCodeBox" class="hidden space-y-2 pt-2 border-t border-[#dccaa8]">
-          <label class="block text-xs font-semibold text-[#5c4830]">Шифр редагування родини</label>
-          <div class="flex gap-2">
-            <input id="adminEditInput" type="password" placeholder="Введіть шифр редактора..."
-              class="flex-1 px-3 py-1.5 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
-            <button type="button" onclick="unlockFamilyEditing()" class="px-3.5 py-1.5 bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] rounded-lg text-xs font-semibold">
-              Розблокувати
-            </button>
-          </div>
-          <p id="adminCodeError" class="text-xs text-red-700 hidden"></p>
-        </div>
-
-        <button type="button" id="switchToFamilyBtn" onclick="switchAccount('family')" class="w-full py-2 bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#291e14] border border-[#b59763] font-semibold rounded-lg text-sm">
-          Перейти до родинного дерева (за шифром)
-        </button>
-        <button type="button" id="switchToPersonalBtn" onclick="switchAccount('personal')" class="w-full py-2 bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#291e14] border border-[#b59763] font-semibold rounded-lg text-sm">
-          Увійти у своє дерево (Email)
-        </button>
         <button onclick="logout()" class="w-full py-2 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg text-sm">
           Вийти з акаунту
         </button>
       </div>
 
       <div id="authFormsWrapper">
-        <div class="grid grid-cols-2 gap-2 p-1 bg-[#ede3d0] border border-[#cbb692] rounded-xl mb-4 text-xs font-bold">
-          <button type="button" id="tabPersonalBtn" onclick="switchAuthTab('personal')"
-            class="py-2 rounded-lg bg-[#fcf8f0] text-[#24180d] shadow-sm transition">
-            Своє дерево (Email)
-          </button>
-          <button type="button" id="tabFamilyBtn" onclick="switchAuthTab('family')"
-            class="py-2 rounded-lg text-[#695236] hover:text-[#24180d] transition">
-            Вхід за шифром родини
-          </button>
+        <div class="p-3 mb-4 rounded-xl bg-[#f3ead8] border border-[#c7ae82] text-xs text-[#3b2916]">
+          Хмарний архів роду відкривається лише для облікового запису власника. Без входу можна переглянути приклад або вести чернетку в цьому браузері.
         </div>
-
-        <form id="authForm" class="space-y-4" onsubmit="event.preventDefault(); handleAuth('login');">
+        <form id="authForm" class="space-y-4" novalidate onsubmit="event.preventDefault(); handleAuth();">
           <div>
-            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Email</label>
-            <input id="authEmail" type="email" required placeholder="example@gmail.com"
+            <label for="authEmail" class="block text-xs font-semibold text-[#5c4830] mb-1">Email</label>
+            <input id="authEmail" type="email" autocomplete="username" inputmode="email" placeholder="example@gmail.com"
               class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Пароль</label>
-            <input id="authPassword" type="password" required minlength="6" placeholder="Мінімум 6 символів"
+            <label for="authPassword" class="block text-xs font-semibold text-[#5c4830] mb-1">Пароль</label>
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="Ваш пароль"
               class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
           </div>
-          <p id="authError" class="text-xs text-red-700 hidden"></p>
+          <p id="authError" class="text-xs text-red-700 hidden" role="alert"></p>
           <div class="text-right -mt-2">
             <button type="button" onclick="handlePasswordReset()" class="text-[11px] font-semibold text-[#6e4e1a] hover:underline">Забули пароль?</button>
           </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="handleAuth('login')" class="flex-1 py-2 bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] font-semibold rounded-lg text-sm">
-              Увійти
-            </button>
-            <button type="button" onclick="handleAuth('register')" class="flex-1 py-2 bg-[#3e2817] hover:bg-[#2a1b0f] text-[#f9f2e4] font-semibold rounded-lg text-sm">
-              Створити своє дерево
-            </button>
-          </div>
-          <p class="text-[11px] text-[#6e583b] text-center">
-            Якщо ви вже заповнили дерево в гостьовому режимі — воно збережеться у ваш новий акаунт.
-          </p>
-        </form>
-
-        <form id="familyAuthForm" class="space-y-4 hidden" onsubmit="event.preventDefault(); handleFamilyLogin();">
-          <div class="p-3 rounded-xl bg-[#f3ead8] border border-[#c7ae82] text-xs text-[#3b2916]">
-            Введіть шифр вашої <strong>родини</strong>, щоб відкрити спільне родинне дерево.
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#5c4830] mb-1">Шифр доступу родини</label>
-            <input id="familyLocalPassword" type="password" required placeholder="Введіть родинний шифр..."
-              class="w-full px-3 py-2 border border-[#c7b28e] bg-white rounded-lg text-sm outline-none" />
-          </div>
-          <p id="familyAuthError" class="text-xs text-red-700 hidden"></p>
-          <button type="button" onclick="handleFamilyLogin()" class="w-full py-2.5 bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] font-semibold rounded-lg text-sm shadow">
-            Увійти в родинне дерево
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] font-semibold rounded-lg text-sm shadow">
+            Увійти
           </button>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- Екран завантаження / входу для маршруту дерева (/tree) -->
+  <div id="treeGate" class="tree-gate hidden" role="status" aria-live="polite">
+    <div class="tree-gate-card">
+      <div class="text-5xl mb-3" aria-hidden="true">🌳</div>
+      <div id="treeGateSpinner" class="tree-gate-spinner" aria-hidden="true"></div>
+      <h2 id="treeGateTitle" class="font-serif-title text-2xl font-bold text-[#24180d]">Завантаження дерева...</h2>
+      <p id="treeGateText" class="text-sm text-[#5c4830] mt-2"></p>
+      <div id="treeGateActions" class="mt-5 flex flex-wrap justify-center gap-2"></div>
     </div>
   </div>
 
@@ -1609,7 +1610,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
-      createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged,
@@ -1618,8 +1618,12 @@
     import {
       getFirestore,
       doc,
+      collection,
       getDoc,
-      setDoc
+      getDocs,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1632,13 +1636,14 @@
       measurementId: "G-MWX1G02DYV"
     };
 
-    // Окрема сторінка дерева: tree.html (або /tree на Netlify). Це той самий файл, що й index.html.
+    // Окрема сторінка дерева: /tree. Netlify віддає на неї той самий index.html (див. _redirects).
     const IS_TREE_PAGE = /\/tree(\.html)?\/?$/i.test(location.pathname);
-    const TREE_PAGE_URL = 'tree.html';
-    const HOME_PAGE_URL = 'index.html';
+    const IS_DEMO_ROUTE = IS_TREE_PAGE && new URLSearchParams(location.search).get('demo') === '1';
+    const TREE_PAGE_URL = '/tree';
+    const HOME_PAGE_URL = '/';
     if (IS_TREE_PAGE) {
       document.body.classList.add('tree-page', 'tree-fullscreen');
-      document.title = 'Родове Дерево . Літопис · Дерево';
+      document.title = 'Родове Дерево · Дерево';
     } else if (location.hash === '#tree') {
       location.replace(TREE_PAGE_URL);
     }
@@ -1647,16 +1652,26 @@
       location.href = TREE_PAGE_URL + (isDemoPreview ? '?demo=1' : '');
     }
 
+    // Повернення з дерева на головну без «циклу» в історії:
+    // якщо на дерево прийшли з головної цього сайту — просто крок назад, інакше заміна запису.
+    function goHome() {
+      let cameFromHome = false;
+      try {
+        const ref = new URL(document.referrer);
+        cameFromHome = ref.origin === location.origin && !/\/tree(\.html)?\/?$/i.test(ref.pathname);
+      } catch {}
+      if (cameFromHome && history.length > 1) history.back();
+      else location.replace(HOME_PAGE_URL);
+    }
+
     const FAMILY_CONFIG = {
-      familyName: "Клименко",
-      // Технічний Firebase-акаунт родини. Його паролем є сам родинний шифр,
-      // тому шифр у відкритому вигляді в коді не зберігається — лише його SHA-256.
-      firebaseEmail: "klymenko.family@gmail.com",
-      // SHA-256 від родинного шифру (зараз: Klymenko2026). Щоб змінити шифр,
-      // порахуйте SHA-256 нового шифру і змініть пароль акаунта у Firebase на той самий шифр.
-      familyCodeSha256: "f2709a38eac21fba0a6afd1ede188e69a315896a3cb9532de1d7293d1a322b42",
-      adminEditCode: ""
+      familyName: "Клименко"
     };
+
+    // Єдиний обліковий запис, якому відкрито хмарний архів. Має збігатися з firestore.rules.
+    const OWNER_UID = "uKjCOLvPlDT6rzI1moKKW0Kau143";
+    // Firestore дозволяє документ до 1 МБ; лишаємо запас на службові поля.
+    const DOC_SOFT_LIMIT = 900 * 1024;
 
     const LANDING_TABS = {
       why: {
@@ -1669,11 +1684,11 @@
           },
           {
             title: "Спільний простір для всієї родини",
-            text: "Надішліть рідним одне посилання та шифр доступу — і кожен зможе відкрити дерево зі свого смартфона, переглянути історії близьких або доповнити сімейний архів."
+            text: "Один хмарний архів роду: відкривайте дерево зі смартфона чи комп’ютера, переглядайте історії близьких і доповнюйте сімейний архів."
           },
           {
             title: "Шифрування та приватність",
-            text: "Кожен користувач створює власне дерево у хмарі, може зашифрувати дані своїм ключем та задати власний шифр для доступу родичів."
+            text: "Хмарний архів доступний лише власнику облікового запису: правила бази даних закривають його від сторонніх."
           }
         ]
       },
@@ -1683,7 +1698,7 @@
         cards: [
           {
             title: "1. Оберіть формат доступу",
-            text: "Створіть власний обліковий запис за email для індивідуального дерева або увійдіть за родинним шифром."
+            text: "Увійдіть до хмарного архіву за email і паролем або почніть чернетку в гостьовому режимі."
           },
           {
             title: "2. Додавайте покоління та рідних",
@@ -1701,7 +1716,7 @@
         cards: [
           {
             title: "Збереження в хмарі та шифр",
-            text: "Усі зміни синхронізуються з хмарною базою даних, а за потреби ви можете задати шифр доступу та завантажити резервну копію у JSON."
+            text: "Усі зміни синхронізуються з хмарною базою даних у реальному часі, а резервну копію можна завантажити у JSON."
           },
           {
             title: "Реліквії, рецепти та хроніка",
@@ -1709,7 +1724,7 @@
           },
           {
             title: "Друк плаката та спільний доступ",
-            text: "Роздрукуйте крону у PDF або надішліть рідним запрошення з шифром доступу для перегляду чи спільного наповнення."
+            text: "Роздрукуйте крону у PDF або надішліть рідним посилання на сайт."
           }
         ]
       }
@@ -1796,8 +1811,22 @@
     };
 
     let currentUser = null;
-    let familyEditUnlocked = false;
     let isDemoPreview = false;
+
+    // Стан хмарного архіву: поки дані не завантажені без помилок, зберігати заборонено
+    let loadedFromCloud = false;
+    let loadFailed = false;
+    let localVersion = 0;          // версія документа, з якою працює ця вкладка
+    let pendingVersion = 0;        // версія, яку саме зараз записує ця вкладка
+    let hasUnsavedChanges = false;
+    let saveChain = Promise.resolve();
+    let loadToken = 0;
+    let unsubscribeTree = null;
+    let unsubscribePhotos = null;
+    let pendingAuthNotice = '';
+    const photoDocs = new Map();        // memberId -> { photo, gallery } з субколекції photos
+    const syncedPhotoJson = new Map();  // memberId -> JSON останнього збереженого стану фото
+    let albumItems = [];
     let treeData = JSON.parse(JSON.stringify(DEFAULT_TREE));
     let treeViewMode = 'tree';
     let currentZoom = 1;
@@ -1828,6 +1857,25 @@
       );
     }
 
+    function bytesToB64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+
+    function readStoredBytes(value) {
+      // v2: base64-рядок; v1 (старі записи): масив чисел
+      if (typeof value === 'string') {
+        const bin = atob(value);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+      return new Uint8Array(Array.isArray(value) ? value : []);
+    }
+
     async function encryptTreeObject(obj, passphrase) {
       const enc = new TextEncoder();
       const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -1836,39 +1884,46 @@
       const cipherBuffer = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
       return {
         __encrypted: true,
-        salt: Array.from(salt),
-        iv: Array.from(iv),
-        data: Array.from(new Uint8Array(cipherBuffer))
+        format: 2,
+        salt: bytesToB64(salt),
+        iv: bytesToB64(iv),
+        data: bytesToB64(new Uint8Array(cipherBuffer))
       };
     }
 
     async function decryptTreeObject(payload, passphrase) {
       if (!payload || !payload.__encrypted) return payload;
       const dec = new TextDecoder();
-      const salt = new Uint8Array(payload.salt);
-      const iv = new Uint8Array(payload.iv);
-      const bytes = new Uint8Array(payload.data);
+      const salt = readStoredBytes(payload.salt);
+      const iv = readStoredBytes(payload.iv);
+      const bytes = readStoredBytes(payload.data);
       const key = await deriveAesKey(passphrase, salt);
       const plainBuffer = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, bytes);
       return JSON.parse(dec.decode(plainBuffer));
     }
 
     function getActiveCipherKey() {
-      const scoped = currentUser ? `ft_cipher_${currentUser.uid}` : 'ft_cipher_guest';
-      return localStorage.getItem(scoped) || '';
+      if (currentUser) return '';
+      try { return localStorage.getItem('ft_cipher_guest') || ''; } catch { return ''; }
     }
 
     function isEncryptionEnabled() {
-      const scoped = currentUser ? `ft_enc_on_${currentUser.uid}` : 'ft_enc_on_guest';
-      return localStorage.getItem(scoped) === '1';
+      // У хмарному архіві шифрування вимкнено: ключ жив би лише на одному пристрої,
+      // а інші пристрої не змогли б прочитати дерево і могли б його затерти.
+      if (currentUser) return false;
+      try { return localStorage.getItem('ft_enc_on_guest') === '1'; } catch { return false; }
     }
 
     function openCipherModal() {
+      if (currentUser) {
+        alert('Шифрування доступне лише для гостьової чернетки в цьому браузері. Хмарний архів захищений входом і правилами доступу Firestore.');
+        return;
+      }
       document.getElementById('customTreeCipherInput').value = getActiveCipherKey();
       document.getElementById('encryptPayloadToggle').checked = isEncryptionEnabled();
       document.getElementById('cipherStatusMsg').textContent = isEncryptionEnabled()
-        ? '🔒 Шифрування AES-GCM увімкнено: при збереженні вміст шифрується вашим ключем.'
-        : '🔓 Шифрування вмісту вимкнено. Ви можете задати власний шифр і увімкнути захист.';
+        ? '🔒 Шифрування AES-GCM увімкнено: чернетка в цьому браузері шифрується вашим ключем.'
+        : '🔓 Шифрування чернетки вимкнено. Ви можете задати власний ключ і увімкнути захист.';
       document.getElementById('cipherModal').classList.remove('hidden');
     }
 
@@ -1877,39 +1932,98 @@
     }
 
     async function saveCipherSettings() {
+      if (currentUser) { closeCipherModal(); return; }
       const val = document.getElementById('customTreeCipherInput').value.trim();
       const encOn = document.getElementById('encryptPayloadToggle').checked;
       if (encOn && !val) {
-        alert('Введіть шифр перед увімкненням шифрування.');
+        alert('Введіть ключ перед увімкненням шифрування.');
         return;
       }
-      const keyStorage = currentUser ? `ft_cipher_${currentUser.uid}` : 'ft_cipher_guest';
-      const flagStorage = currentUser ? `ft_enc_on_${currentUser.uid}` : 'ft_enc_on_guest';
-      if (val) localStorage.setItem(keyStorage, val);
-      else localStorage.removeItem(keyStorage);
-      localStorage.setItem(flagStorage, encOn ? '1' : '0');
+      try {
+        if (val) localStorage.setItem('ft_cipher_guest', val);
+        else localStorage.removeItem('ft_cipher_guest');
+        localStorage.setItem('ft_enc_on_guest', encOn ? '1' : '0');
+      } catch {
+        alert('Браузер не дозволяє зберегти налаштування (можливо, приватний режим).');
+        return;
+      }
       closeCipherModal();
       await saveData();
     }
 
+    function makeId(prefix) {
+      return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    // Ідентифікатори стають назвами документів Firestore і data-атрибутами — лише безпечні символи
+    function cleanId(value, prefix) {
+      const id = String(value ?? '').replace(/[^\w\-]/g, '_').slice(0, 80);
+      return id && id !== '__' ? id : makeId(prefix);
+    }
+
+    const SAFE_DATA_IMAGE = /^data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/]+=*$/i;
+    // Дозволяємо в <img src> лише вбудовані растрові зображення або https-посилання
+    function safeImageSrc(url) {
+      const u = String(url || '').trim();
+      if (SAFE_DATA_IMAGE.test(u)) return u;
+      if (/^https:\/\/[^\s"'<>`\\]+$/i.test(u)) return u;
+      return '';
+    }
+
+    function sanitizeGallery(list) {
+      return (Array.isArray(list) ? list : [])
+        .map(item => ({ url: safeImageSrc(item && item.url), caption: String((item && item.caption) || '').slice(0, 300) }))
+        .filter(item => item.url)
+        .slice(0, 3);
+    }
+
+    function sanitizePhotoDoc(data) {
+      return { photo: safeImageSrc(data && data.photo), gallery: sanitizeGallery(data && data.gallery) };
+    }
+
+    function photoJson(p) {
+      return JSON.stringify({
+        photo: (p && p.photo) || '',
+        gallery: ((p && p.gallery) || []).map(g => ({ url: g.url || '', caption: g.caption || '' }))
+      });
+    }
+    const EMPTY_PHOTO_JSON = photoJson({ photo: '', gallery: [] });
+
     function normalizeTreeData(raw) {
       const base = JSON.parse(JSON.stringify(DEFAULT_TREE));
       if (!raw || typeof raw !== 'object') return base;
+      const str = (v) => (v === undefined || v === null) ? '' : String(v);
       base.generations = Array.isArray(raw.generations) ? raw.generations.map(g => ({
         ...g,
-        members: Array.isArray(g.members) ? g.members.map(m => ({
+        id: cleanId(g && g.id, 'gen'),
+        title: str(g && g.title) || 'Покоління',
+        members: Array.isArray(g && g.members) ? g.members.map(m => ({
           birthplace: '',
           occupation: '',
           quote: '',
-          parentIds: [],
-          spouseId: '',
+          story: '',
+          dates: '',
           deceased: false,
           collapsed: false,
-          gallery: [],
           notes: [],
-          ...m
+          ...m,
+          id: cleanId(m && m.id, 'm'),
+          role: str(m && m.role),
+          name: str(m && m.name),
+          parentIds: Array.isArray(m && m.parentIds) ? m.parentIds.map(x => cleanId(x, 'm')) : [],
+          spouseId: m && m.spouseId ? cleanId(m.spouseId, 'm') : '',
+          photo: safeImageSrc(m && m.photo),
+          gallery: sanitizeGallery(m && m.gallery),
+          notes: Array.isArray(m && m.notes) ? m.notes : []
         })) : []
       })) : base.generations;
+
+      // Прибираємо «висячі» зв'язки на людей, яких уже немає в дереві
+      const ids = new Set(base.generations.flatMap(g => g.members.map(m => m.id)));
+      base.generations.forEach(g => g.members.forEach(m => {
+        m.parentIds = [...new Set(m.parentIds)].filter(id => id !== m.id && ids.has(id));
+        if (m.spouseId && (!ids.has(m.spouseId) || m.spouseId === m.id)) m.spouseId = '';
+      }));
 
       if (raw.codex && (raw.codex.title || raw.codex.motto)) {
         base.codex = {
@@ -1917,10 +2031,11 @@
           motto: raw.codex.motto || base.codex.motto
         };
       }
-      if (Array.isArray(raw.timeline)) base.timeline = raw.timeline;
-      if (Array.isArray(raw.relics)) base.relics = raw.relics;
-      if (Array.isArray(raw.recipes)) base.recipes = raw.recipes;
-      if (Array.isArray(raw.activityLog)) base.activityLog = raw.activityLog;
+      const withIds = (list, prefix) => list.filter(x => x && typeof x === 'object').map(x => ({ ...x, id: cleanId(x.id, prefix) }));
+      if (Array.isArray(raw.timeline)) base.timeline = withIds(raw.timeline, 'ev');
+      if (Array.isArray(raw.relics)) base.relics = withIds(raw.relics, 'rel');
+      if (Array.isArray(raw.recipes)) base.recipes = withIds(raw.recipes, 'rec');
+      if (Array.isArray(raw.activityLog)) base.activityLog = raw.activityLog.map(String).slice(0, 20);
       return base;
     }
 
@@ -2002,16 +2117,15 @@
       treeData.activityLog = treeData.activityLog.slice(0, 20);
     }
 
-    function isFamilySession() {
-      return Boolean(currentUser && currentUser.email.toLowerCase() === FAMILY_CONFIG.firebaseEmail.toLowerCase());
+    function isOwnerSession() {
+      return Boolean(currentUser && currentUser.uid === OWNER_UID);
     }
 
     function canEditTree() {
       if (isDemoPreview) return false;
-      if (!currentUser) return true;
-      if (!isFamilySession()) return true;
-      if (!FAMILY_CONFIG.adminEditCode) return true;
-      return familyEditUnlocked;
+      if (!currentUser) return true; // гостьова чернетка в браузері
+      // Хмарний архів: лише власник і лише після успішного завантаження
+      return isOwnerSession() && loadedFromCloud && !loadFailed;
     }
 
     function toggleTheme() {
@@ -2057,9 +2171,9 @@
       isWorkspaceActive = true;
       if (firstShow) {
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (!isWorkspaceActive || typeof fitTreeToView !== 'function') return;
-          fitTreeToView();
+          if (!isWorkspaceActive || typeof fitWholeTree !== 'function') return;
           if (IS_TREE_PAGE) setTreeFullscreenState(true);
+          fitWholeTree();
         }));
       }
       document.getElementById('landingSection').classList.add('hidden');
@@ -2162,7 +2276,7 @@
         kicker.textContent = 'Демонстраційний режим';
         titleEl.textContent = treeData.codex?.title || DEMO_4GEN_TREE.codex.title;
         mottoEl.textContent = treeData.codex?.motto || DEMO_4GEN_TREE.codex.motto;
-      } else if (currentUser && isFamilySession()) {
+      } else if (isOwnerSession()) {
         kicker.textContent = `Сімейний літопис · Родина ${FAMILY_CONFIG.familyName}`;
         titleEl.textContent = treeData.codex?.title || `Родинне дерево родини ${FAMILY_CONFIG.familyName}`;
         mottoEl.textContent = treeData.codex?.motto || `Зберігаємо пам’ять, історії та світлини роду ${FAMILY_CONFIG.familyName} для наступних поколінь.`;
@@ -2227,7 +2341,7 @@
             <h4 class="font-bold text-sm text-[#24180d]">${escapeHtml(ev.title || '')}</h4>
             ${ev.description ? `<p class="text-xs sm:text-sm text-[#52402b] mt-1 leading-relaxed">${escapeHtml(ev.description)}</p>` : ''}
           </div>
-          ${editable ? `<button type="button" onclick="deleteTimelineEvent('${ev.id}')" class="text-xs text-[#8f6f42] hover:text-red-700" title="Видалити подію">🗑️</button>` : ''}
+          ${editable ? `<button type="button" data-action="delete-event" data-id="${escapeHtml(ev.id)}" class="text-xs text-[#8f6f42] hover:text-red-700" title="Видалити подію">🗑️</button>` : ''}
         </div>
       `).join('');
     }
@@ -2241,7 +2355,7 @@
       const description = prompt('Короткий опис (необов’язково):', '') || '';
 
       if (!Array.isArray(treeData.timeline)) treeData.timeline = [];
-      treeData.timeline.push({ id: 'ev-' + Date.now(), year: year.trim(), title: title.trim(), description: description.trim() });
+      treeData.timeline.push({ id: makeId('ev'), year: year.trim(), title: title.trim(), description: description.trim() });
       logActivity(`Додано подію в хроніку: ${title.trim()}`);
       saveData();
       renderTimeline();
@@ -2264,18 +2378,23 @@
       const items = [];
       treeData.generations.forEach(g => {
         g.members.forEach(m => {
-          if (m.photo) items.push({ url: m.photo, title: `${m.role}: ${m.name}`, caption: m.dates || '' });
-          (m.gallery || []).forEach(ph => items.push({ url: ph.url, title: `${m.name}`, caption: ph.caption || '' }));
+          const photo = safeImageSrc(m.photo);
+          if (photo) items.push({ url: photo, title: `${m.role}: ${m.name}`, caption: m.dates || '' });
+          (m.gallery || []).forEach(ph => {
+            const url = safeImageSrc(ph.url);
+            if (url) items.push({ url, title: `${m.name}`, caption: ph.caption || '' });
+          });
         });
       });
+      albumItems = items;
       if (items.length === 0) {
         grid.innerHTML = `<p class="col-span-full text-xs text-[#695236]">Світлин поки немає. Додайте портрет або архівне фото у картці члена родини.</p>`;
         return;
       }
-      grid.innerHTML = items.map(it => `
-        <div onclick="openSimpleLightbox('${escapeHtml(it.url)}', '${escapeHtml(it.title + (it.caption ? ' — ' + it.caption : ''))}')"
+      grid.innerHTML = items.map((it, idx) => `
+        <div data-action="album-photo" data-idx="${idx}" role="button" tabindex="0"
           class="bg-[#f7f0e2] border border-[#c7b28e] rounded-xl overflow-hidden cursor-pointer shadow-sm">
-          <img src="${it.url}" class="w-full h-36 object-cover" />
+          <img src="${escapeHtml(it.url)}" alt="${escapeHtml(it.title)}" loading="lazy" class="w-full h-36 object-cover" />
           <div class="p-2">
             <p class="text-xs font-bold text-[#24180d] truncate">${escapeHtml(it.title)}</p>
             ${it.caption ? `<p class="text-[11px] text-[#695236] truncate">${escapeHtml(it.caption)}</p>` : ''}
@@ -2285,8 +2404,10 @@
     }
 
     function openSimpleLightbox(url, caption) {
-      document.getElementById('lightboxImg').src = url;
-      document.getElementById('lightboxCaption').textContent = caption;
+      const src = safeImageSrc(url);
+      if (!src) return;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption || '';
       document.getElementById('lightboxModal').classList.remove('hidden');
     }
 
@@ -2303,7 +2424,7 @@
             <h4 class="font-bold text-sm text-[#24180d]">${escapeHtml(r.title)}</h4>
             <p class="text-xs text-[#52402b] mt-1">${escapeHtml(r.note || '')}</p>
           </div>
-          ${canEditTree() ? `<button onclick="deleteRelic('${r.id}')" class="text-xs text-red-700">🗑️</button>` : ''}
+          ${canEditTree() ? `<button type="button" data-action="delete-relic" data-id="${escapeHtml(r.id)}" class="text-xs text-red-700" title="Видалити">🗑️</button>` : ''}
         </div>
       `).join('');
     }
@@ -2314,7 +2435,7 @@
       if (!title || !title.trim()) return;
       const note = prompt('Опис або історія речі:', '') || '';
       treeData.relics = treeData.relics || [];
-      treeData.relics.push({ id: 'rel-' + Date.now(), title: title.trim(), note: note.trim() });
+      treeData.relics.push({ id: makeId('rel'), title: title.trim(), note: note.trim() });
       logActivity(`Додано реліквію: ${title.trim()}`);
       saveData();
       renderRelics();
@@ -2341,7 +2462,7 @@
             ${r.author ? `<p class="text-[11px] font-semibold text-[#7c5823]">Від кого: ${escapeHtml(r.author)}</p>` : ''}
             <p class="text-xs text-[#52402b] mt-1 whitespace-pre-line">${escapeHtml(r.text || '')}</p>
           </div>
-          ${canEditTree() ? `<button onclick="deleteRecipe('${r.id}')" class="text-xs text-red-700">🗑️</button>` : ''}
+          ${canEditTree() ? `<button type="button" data-action="delete-recipe" data-id="${escapeHtml(r.id)}" class="text-xs text-red-700" title="Видалити">🗑️</button>` : ''}
         </div>
       `).join('');
     }
@@ -2353,7 +2474,7 @@
       const author = prompt('Від кого передався рецепт (необов’язково):', '') || '';
       const text = prompt('Короткий опис або рецепт:', '') || '';
       treeData.recipes = treeData.recipes || [];
-      treeData.recipes.push({ id: 'rec-' + Date.now(), title: title.trim(), author: author.trim(), text: text.trim() });
+      treeData.recipes.push({ id: makeId('rec'), title: title.trim(), author: author.trim(), text: text.trim() });
       logActivity(`Додано рецепт: ${title.trim()}`);
       saveData();
       renderRecipes();
@@ -2366,6 +2487,35 @@
       renderRecipes();
     }
 
+    // Делегування подій: дані йдуть через data-* атрибути, а не через рядки JavaScript у HTML
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const d = el.dataset;
+      switch (d.action) {
+        case 'album-photo': {
+          const it = albumItems[parseInt(d.idx, 10)];
+          if (it) openSimpleLightbox(it.url, it.title + (it.caption ? ' — ' + it.caption : ''));
+          break;
+        }
+        case 'delete-event': deleteTimelineEvent(d.id); break;
+        case 'delete-relic': deleteRelic(d.id); break;
+        case 'delete-recipe': deleteRecipe(d.id); break;
+        case 'open-member': openViewModal(d.gen, d.member); break;
+        case 'rename-gen': renameGeneration(d.gen); break;
+        case 'delete-gen': deleteGeneration(d.gen); break;
+        case 'remove-gallery': removeGalleryItem(parseInt(d.idx, 10)); break;
+        default: return;
+      }
+      e.preventDefault();
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-action="album-photo"]')) {
+        e.preventDefault();
+        e.target.click();
+      }
+    });
+
     function renderAlertsAndTools() {
       const allMembers = treeData.generations.flatMap((g, gIdx) => g.members.map(m => ({ ...m, genTitle: g.title, genIdx: gIdx })));
       const alertsBar = document.getElementById('familyAlertsBar');
@@ -2377,7 +2527,7 @@
 
       allMembers.forEach(m => {
         const match = String(m.dates || '').match(/\b(19\d\d|20\d\d)\b/);
-        if (match) {
+        if (match && !m.deceased) {
           const y = parseInt(match[1], 10);
           const age = curYear - y;
           if (age > 0 && age % 10 === 0) {
@@ -2419,6 +2569,7 @@
         <p>Поколінь: <strong>${totalGens}</strong></p>
         <p>З портретами: <strong>${withPhotos}</strong></p>
         <p>Подій у хроніці: <strong>${(treeData.timeline || []).length}</strong></p>
+        ${currentUser ? `<p>Обсяг архіву без фото: <strong>${Math.round(estimateMainDocBytes() / 1024)} КБ</strong> з ${Math.round(DOC_SOFT_LIMIT / 1024)} КБ</p>` : ''}
       `;
 
       const places = {};
@@ -2440,6 +2591,12 @@
       document.getElementById('activityLogBox').innerHTML = logs.length
         ? logs.map(l => `<p>• ${escapeHtml(l)}</p>`).join('')
         : `<p>Записів активності поки немає.</p>`;
+    }
+
+    function estimateMainDocBytes() {
+      const copy = JSON.parse(JSON.stringify(treeData));
+      copy.generations.forEach(g => g.members.forEach(m => { delete m.photo; delete m.gallery; }));
+      return new Blob([JSON.stringify(copy)]).size;
     }
 
     function calculateRelationship() {
@@ -2488,8 +2645,8 @@
         if (!m) return '';
         return `
           <div class="bg-[#f7f0e2] border border-[#c7b28e] rounded-xl p-3 text-center">
-            ${m.photo
-              ? `<img src="${m.photo}" class="w-20 h-20 rounded-full object-cover mx-auto border-2 border-[#b88c3e]" />`
+            ${safeImageSrc(m.photo)
+              ? `<img src="${escapeHtml(safeImageSrc(m.photo))}" alt="${escapeHtml(m.name)}" class="w-20 h-20 rounded-full object-cover mx-auto border-2 border-[#b88c3e]" />`
               : `<div class="w-20 h-20 rounded-full engraved-medallion mx-auto flex items-center justify-center font-serif-title text-xl">${escapeHtml((m.name || '?')[0])}</div>`}
             <p class="font-bold text-xs mt-2">${escapeHtml(m.name)}</p>
             <p class="text-[11px] text-[#695236]">${escapeHtml(m.role)} ${m.dates ? '· ' + escapeHtml(m.dates) : ''}</p>
@@ -2545,122 +2702,399 @@
       }
     }
 
+    // Повертає { ok, tree } — при скасуванні чи невірному ключі ok=false, і дерево НЕ підміняється шаблоном
     async function decodeStoredTree(rawDoc) {
-      if (!rawDoc) return JSON.parse(JSON.stringify(DEFAULT_TREE));
+      if (!rawDoc) return { ok: true, tree: JSON.parse(JSON.stringify(DEFAULT_TREE)) };
       if (rawDoc.__encrypted) {
-        const cipherKey = getActiveCipherKey() || prompt('Введіть ваш шифр для розшифрування дерева:');
-        if (!cipherKey) return JSON.parse(JSON.stringify(DEFAULT_TREE));
+        const scoped = currentUser ? `ft_cipher_${currentUser.uid}` : 'ft_cipher_guest';
+        let stored = '';
+        try { stored = localStorage.getItem(scoped) || ''; } catch {}
+        const cipherKey = stored || prompt('Дерево зашифроване. Введіть ключ для розшифрування:');
+        if (!cipherKey) return { ok: false, reason: 'cancelled' };
         try {
           const decrypted = await decryptTreeObject(rawDoc, cipherKey);
-          const keyStorage = currentUser ? `ft_cipher_${currentUser.uid}` : 'ft_cipher_guest';
-          localStorage.setItem(keyStorage, cipherKey);
-          return normalizeTreeData(decrypted);
+          if (!currentUser) { try { localStorage.setItem(scoped, cipherKey); } catch {} }
+          return { ok: true, tree: normalizeTreeData(decrypted) };
         } catch {
-          alert('Невірний шифр для розшифрування дерева.');
-          return JSON.parse(JSON.stringify(DEFAULT_TREE));
+          return { ok: false, reason: 'badkey' };
         }
       }
-      return normalizeTreeData(rawDoc);
+      return { ok: true, tree: normalizeTreeData(rawDoc) };
     }
 
-    async function loadUserTree(justRegistered = false) {
+    function treeDocRef() {
+      return doc(db, 'familyTrees', OWNER_UID);
+    }
+
+    function photosColRef() {
+      return collection(db, 'familyTrees', OWNER_UID, 'photos');
+    }
+
+    function photoDocRef(memberId) {
+      return doc(db, 'familyTrees', OWNER_UID, 'photos', memberId);
+    }
+
+    function findMember(memberId, tree = treeData) {
+      for (const g of tree.generations) {
+        const m = g.members.find(x => x.id === memberId);
+        if (m) return m;
+      }
+      return null;
+    }
+
+    // Фото зберігаються в субколекції photos; у пам'яті вони «вклеюються» назад у картки
+    function mergePhotosIntoTree(tree) {
+      tree.generations.forEach(g => g.members.forEach(m => {
+        const hasInline = m.photo || (m.gallery && m.gallery.length);
+        if (hasInline) return; // старий формат: фото ще всередині документа — переїдуть при збереженні
+        const p = photoDocs.get(m.id);
+        if (p) {
+          m.photo = p.photo;
+          m.gallery = p.gallery.map(x => ({ ...x }));
+        }
+      }));
+    }
+
+    function cloudErrorMessage(err, action = 'load') {
+      const code = String((err && err.code) || '').replace(/^firestore\//, '');
+      if (code === 'app/decrypt-cancelled') return 'Розшифрування скасовано. Дерево не відкрито, щоб нічого не затерти.';
+      if (code === 'app/decrypt-failed') return 'Невірний ключ розшифрування. Дерево не відкрито, щоб нічого не затерти.';
+      if (!navigator.onLine || code === 'unavailable' || code === 'deadline-exceeded') {
+        return action === 'save'
+          ? 'Немає з’єднання з інтернетом — зміни НЕ збережено. Перевірте мережу і повторіть.'
+          : 'Немає з’єднання з інтернетом. Перевірте мережу і натисніть «Повторити».';
+      }
+      if (code === 'permission-denied') return 'Немає доступу до хмарного архіву. Перевірте, що ви увійшли під обліковим записом власника і що правила Firestore опубліковано.';
+      if (code === 'resource-exhausted') return 'Перевищено ліміти Firebase. Спробуйте пізніше.';
+      if (code === 'invalid-argument') return 'Firestore відхилив дані (ймовірно, завеликий обсяг). Зменште кількість або розмір фото.';
+      return (action === 'save' ? 'Не вдалося зберегти зміни в хмару.' : 'Не вдалося завантажити дерево з хмари.') + (code ? ` (код: ${code})` : '');
+    }
+
+    function stopCloudSync() {
+      if (unsubscribeTree) { unsubscribeTree(); unsubscribeTree = null; }
+      if (unsubscribePhotos) { unsubscribePhotos(); unsubscribePhotos = null; }
+    }
+
+    function rerenderAfterRemoteChange() {
+      if (isWorkspaceActive) enterTreeWorkspace();
+      else updateLandingLiveStats();
+      if (!document.getElementById('viewMemberModal').classList.contains('hidden')) {
+        const { genId, memberId } = viewingContext;
+        if (findMember(memberId)) openViewModal(genId, memberId);
+        else closeViewModal();
+      }
+    }
+
+    // Зміни з інших пристроїв з'являються наживо
+    function startCloudSync() {
+      stopCloudSync();
+      unsubscribeTree = onSnapshot(treeDocRef(), (snap) => {
+        if (!snap.exists() || snap.metadata.hasPendingWrites) return;
+        const raw = snap.data();
+        const v = Number(raw.version) || 0;
+        if (v <= localVersion || v === pendingVersion || raw.__encrypted) return;
+        const remote = normalizeTreeData(raw);
+        mergePhotosIntoTree(remote);
+        const hadUnsaved = hasUnsavedChanges;
+        treeData = remote;
+        localVersion = v;
+        hasUnsavedChanges = false;
+        showSyncStatus('🔄 Оновлено з іншого пристрою');
+        rerenderAfterRemoteChange();
+        if (hadUnsaved) {
+          alert('Дерево змінили на іншому пристрої. Ваші незбережені зміни скасовано, показано актуальну версію — повторіть їх, будь ласка.');
+        }
+      }, (err) => {
+        console.error('Tree sync error:', err);
+        showSyncStatus('⚠️ Синхронізацію перервано', true);
+      });
+
+      unsubscribePhotos = onSnapshot(photosColRef(), (snap) => {
+        let changed = false;
+        snap.docChanges().forEach(ch => {
+          const id = ch.doc.id;
+          if (ch.type === 'removed') {
+            photoDocs.delete(id);
+            syncedPhotoJson.delete(id);
+          } else {
+            const p = sanitizePhotoDoc(ch.doc.data());
+            photoDocs.set(id, p);
+            syncedPhotoJson.set(id, photoJson(p));
+          }
+          const m = findMember(id);
+          if (!m) return;
+          const p = photoDocs.get(id) || { photo: '', gallery: [] };
+          if (photoJson(m) !== photoJson(p)) {
+            m.photo = p.photo;
+            m.gallery = p.gallery.map(x => ({ ...x }));
+            changed = true;
+          }
+        });
+        if (changed) rerenderAfterRemoteChange();
+      }, (err) => console.error('Photos sync error:', err));
+    }
+
+    async function loadOwnerTree() {
+      const token = ++loadToken;
+      stopCloudSync();
+      loadedFromCloud = false;
+      loadFailed = false;
+      hasUnsavedChanges = false;
       isDemoPreview = false;
-      if (IS_TREE_PAGE && !currentUser && new URLSearchParams(location.search).get('demo') === '1') {
-        openDemoTreePreview();
-        updateAuthUI();
-        return;
-      }
-      if (currentUser) {
-        showSyncStatus('⏳ Завантаження...');
-        try {
-          const ref = doc(db, 'familyTrees', currentUser.uid);
-          const snap = await getDoc(ref);
-          const guestRaw = localStorage.getItem('ft_data_guest');
+      showSyncStatus('⏳ Завантаження...');
+      if (IS_TREE_PAGE) showTreeGate('loading');
+      try {
+        const [snap, photosSnap] = await Promise.all([getDoc(treeDocRef()), getDocs(photosColRef())]);
+        if (token !== loadToken) return;
 
-          if (justRegistered && hasGuestModifications(guestRaw)) {
-            treeData = await decodeStoredTree(JSON.parse(guestRaw));
-            await writeTreeToCloud(ref);
-            localStorage.removeItem('ft_data_guest');
-          } else if (snap.exists()) {
-            treeData = await decodeStoredTree(snap.data());
-          } else if (hasGuestModifications(guestRaw) && !isFamilySession()) {
-            treeData = await decodeStoredTree(JSON.parse(guestRaw));
-            await writeTreeToCloud(ref);
-            localStorage.removeItem('ft_data_guest');
-          } else {
-            treeData = JSON.parse(JSON.stringify(DEFAULT_TREE));
-            await writeTreeToCloud(ref);
+        photoDocs.clear();
+        syncedPhotoJson.clear();
+        photosSnap.forEach(d => {
+          const p = sanitizePhotoDoc(d.data());
+          photoDocs.set(d.id, p);
+          syncedPhotoJson.set(d.id, photoJson(p));
+        });
+
+        let tree;
+        let version = 0;
+        if (snap.exists()) {
+          const raw = snap.data();
+          version = Number(raw.version) || 0;
+          const decoded = await decodeStoredTree(raw);
+          if (token !== loadToken) return;
+          if (!decoded.ok) {
+            const e = new Error('decrypt');
+            e.code = decoded.reason === 'cancelled' ? 'app/decrypt-cancelled' : 'app/decrypt-failed';
+            throw e;
           }
-
-          showSyncStatus(isEncryptionEnabled() ? '🔒 Зашифровано' : (canEditTree() ? '☁️ Збережено' : '👁 Перегляд'));
-          updateAuthUI();
-          enterTreeWorkspace();
-        } catch (err) {
-          console.error(err);
-          showSyncStatus('⚠️ Помилка хмари', true);
-          updateAuthUI();
-        }
-      } else {
-        const saved = localStorage.getItem('ft_data_guest');
-        treeData = saved ? await decodeStoredTree(JSON.parse(saved)) : JSON.parse(JSON.stringify(DEFAULT_TREE));
-        document.getElementById('syncBadge').classList.add('hidden');
-        updateAuthUI();
-        updateLandingLiveStats();
-        if (isWorkspaceActive || IS_TREE_PAGE) {
-          enterTreeWorkspace();
+          tree = decoded.tree;
         } else {
-          showLandingPage();
+          // Документа ще немає: показуємо шаблон, а створиться він лише при першому збереженні
+          tree = JSON.parse(JSON.stringify(DEFAULT_TREE));
         }
+        mergePhotosIntoTree(tree);
+        treeData = tree;
+        localVersion = version;
+        loadedFromCloud = true;
+
+        hideTreeGate();
+        showSyncStatus('☁️ Збережено');
+        updateAuthUI();
+        enterTreeWorkspace();
+        startCloudSync();
+      } catch (err) {
+        if (token !== loadToken) return;
+        console.error('Cloud load failed:', err);
+        loadFailed = true;
+        loadedFromCloud = false;
+        showSyncStatus('⚠️ Помилка хмари', true);
+        updateAuthUI();
+        if (isWorkspaceActive) enterTreeWorkspace(); // перемальовує в режимі «лише перегляд»
+        showTreeGate('error', cloudErrorMessage(err));
       }
     }
 
-    async function writeTreeToCloud(ref) {
-      if (isEncryptionEnabled() && getActiveCipherKey()) {
-        const encPayload = await encryptTreeObject(treeData, getActiveCipherKey());
-        await setDoc(ref, encPayload);
-      } else {
-        await setDoc(ref, treeData);
-      }
-    }
+    async function loadGuestTree() {
+      ++loadToken;
+      stopCloudSync();
+      loadedFromCloud = false;
+      loadFailed = false;
+      hasUnsavedChanges = false;
+      isDemoPreview = false;
+      document.getElementById('syncBadge').classList.add('hidden');
 
-    async function saveData() {
-      if (!canEditTree()) {
-        alert('У режимі перегляду або перегляду прикладу редагування вимкнено.');
+      if (IS_TREE_PAGE) {
+        if (IS_DEMO_ROUTE) {
+          hideTreeGate();
+          openDemoTreePreview();
+          updateAuthUI();
+        } else {
+          // Гостю на сторінці дерева — екран входу, а не шаблон «Моє ім'я»
+          treeData = JSON.parse(JSON.stringify(DEFAULT_TREE));
+          updateAuthUI();
+          showTreeGate('login');
+        }
         return;
       }
 
-      if (currentUser) {
-        showSyncStatus('⏳ Збереження...');
+      let saved = null;
+      try { saved = localStorage.getItem('ft_data_guest'); } catch {}
+      let guestTree = JSON.parse(JSON.stringify(DEFAULT_TREE));
+      if (saved) {
         try {
-          const ref = doc(db, 'familyTrees', currentUser.uid);
-          await writeTreeToCloud(ref);
-          showSyncStatus(isEncryptionEnabled() ? '🔒 Зашифровано' : '☁️ Збережено');
-        } catch (err) {
-          console.error(err);
-          showSyncStatus('⚠️ Помилка збереження', true);
-          alert('Не вдалося зберегти в хмару. Можливо, перевищено ліміт розміру даних (1 МБ).');
-        }
-      } else {
-        try {
-          if (isEncryptionEnabled() && getActiveCipherKey()) {
-            const encPayload = await encryptTreeObject(treeData, getActiveCipherKey());
-            localStorage.setItem('ft_data_guest', JSON.stringify(encPayload));
-          } else {
-            localStorage.setItem('ft_data_guest', JSON.stringify(treeData));
-          }
-        } catch (e) {
-          alert('Пам\'ять браузера заповнена. Зробіть експорт у JSON.');
+          const decoded = await decodeStoredTree(JSON.parse(saved));
+          if (decoded.ok) guestTree = decoded.tree;
+          else loadFailed = true; // не перезаписуємо зашифровану чернетку порожнім шаблоном
+        } catch {
+          loadFailed = true;
         }
       }
+      treeData = guestTree;
+      updateAuthUI();
       updateLandingLiveStats();
-      renderLivingMemoriesFeed();
-      renderAlertsAndTools();
+      if (isWorkspaceActive) enterTreeWorkspace();
+      else showLandingPage();
     }
 
-    onAuthStateChanged(auth, (user) => {
+    // Розбирає дерево на основний документ (без фото) і зміни в субколекції photos
+    function buildCloudPayload() {
+      const main = JSON.parse(JSON.stringify(treeData));
+      const photoWrites = [];
+      const photoDeletes = [];
+      const seen = new Set();
+      let problem = '';
+
+      main.generations.forEach(g => g.members.forEach(m => {
+        seen.add(m.id);
+        const data = { photo: safeImageSrc(m.photo), gallery: sanitizeGallery(m.gallery) };
+        delete m.photo;
+        delete m.gallery;
+        const json = photoJson(data);
+        if (json.length > DOC_SOFT_LIMIT) {
+          problem = `Фото «${m.name || 'без імені'}» займають ${Math.round(json.length / 1024)} КБ — більше за ліміт ${Math.round(DOC_SOFT_LIMIT / 1024)} КБ. Видаліть одну зі світлин.`;
+        }
+        const synced = syncedPhotoJson.has(m.id) ? syncedPhotoJson.get(m.id) : EMPTY_PHOTO_JSON;
+        if (json === synced) return;
+        if (json === EMPTY_PHOTO_JSON) photoDeletes.push(m.id);
+        else photoWrites.push({ id: m.id, data, json });
+      }));
+      syncedPhotoJson.forEach((_, id) => { if (!seen.has(id)) photoDeletes.push(id); });
+
+      const mainSize = new Blob([JSON.stringify(main)]).size;
+      if (mainSize > DOC_SOFT_LIMIT) {
+        problem = `Текстові дані дерева займають ${Math.round(mainSize / 1024)} КБ — більше за ліміт ${Math.round(DOC_SOFT_LIMIT / 1024)} КБ.`;
+      }
+      if (photoWrites.length + photoDeletes.length > 450) {
+        problem = 'Забагато змін фото за один раз. Збережіть зміни частинами.';
+      }
+      return { main, photoWrites, photoDeletes, problem };
+    }
+
+    async function saveToCloud() {
+      hasUnsavedChanges = true;
+      const { main, photoWrites, photoDeletes, problem } = buildCloudPayload();
+      if (problem) {
+        showSyncStatus('⚠️ Не збережено: завеликий обсяг', true);
+        alert(problem + ' Зміни НЕ збережено.');
+        return false;
+      }
+      showSyncStatus('⏳ Збереження...');
+      const expected = localVersion;
+      pendingVersion = expected + 1;
+      try {
+        await runTransaction(db, async (tx) => {
+          const ref = treeDocRef();
+          const snap = await tx.get(ref);
+          const remoteVersion = snap.exists() ? (Number(snap.data().version) || 0) : 0;
+          if (remoteVersion !== expected) {
+            const e = new Error('version-conflict');
+            e.code = 'app/version-conflict';
+            throw e;
+          }
+          tx.set(ref, { ...main, version: expected + 1, updatedAt: serverTimestamp(), updatedBy: currentUser.uid });
+          photoWrites.forEach(({ id, data }) => tx.set(photoDocRef(id), { ...data, updatedAt: serverTimestamp() }));
+          photoDeletes.forEach(id => tx.delete(photoDocRef(id)));
+        });
+        localVersion = Math.max(localVersion, expected + 1);
+        photoWrites.forEach(({ id, data, json }) => { photoDocs.set(id, data); syncedPhotoJson.set(id, json); });
+        photoDeletes.forEach(id => { photoDocs.delete(id); syncedPhotoJson.delete(id); });
+        hasUnsavedChanges = false;
+        showSyncStatus('☁️ Збережено');
+        return true;
+      } catch (err) {
+        console.error('Cloud save failed:', err);
+        if (err && err.code === 'app/version-conflict') {
+          showSyncStatus('⚠️ Конфлікт змін', true);
+          alert('Поки ви редагували, дерево змінили на іншому пристрої. Щоб не затерти чужі правки, вашу останню зміну НЕ збережено. Зараз завантажиться актуальна версія — повторіть, будь ласка, свою зміну.');
+          hasUnsavedChanges = false;
+          await loadOwnerTree();
+          return false;
+        }
+        showSyncStatus('⚠️ Не збережено', true);
+        alert(cloudErrorMessage(err, 'save'));
+        return false;
+      } finally {
+        pendingVersion = 0;
+      }
+    }
+
+    async function performSave() {
+      if (isDemoPreview) {
+        alert('У режимі прикладу редагування вимкнено.');
+        return false;
+      }
+      if (currentUser) {
+        if (!isOwnerSession()) return false;
+        if (!loadedFromCloud || loadFailed) {
+          showSyncStatus('⚠️ Збереження заблоковано', true);
+          alert('Дерево ще не завантажилося з хмари або сталася помилка. Щоб не затерти архів, збереження заблоковано. Натисніть «Повторити» або оновіть сторінку.');
+          return false;
+        }
+        return saveToCloud();
+      }
+
+      if (loadFailed) {
+        alert('Чернетку в цьому браузері не вдалося розшифрувати, тому зберігати поверх неї заборонено.');
+        return false;
+      }
+      try {
+        const payload = (isEncryptionEnabled() && getActiveCipherKey())
+          ? await encryptTreeObject(treeData, getActiveCipherKey())
+          : treeData;
+        localStorage.setItem('ft_data_guest', JSON.stringify(payload));
+        showSyncStatus('💾 Чернетка в цьому браузері');
+        return true;
+      } catch (e) {
+        console.error('Guest save failed:', e);
+        showSyncStatus('⚠️ Не збережено', true);
+        alert('Пам\'ять браузера заповнена або недоступна. Зробіть експорт у JSON.');
+        return false;
+      }
+    }
+
+    // Збереження виконуються по черзі; повертає true/false — чесний результат
+    function saveData() {
+      const run = saveChain.then(performSave, performSave).then((ok) => {
+        updateLandingLiveStats();
+        renderLivingMemoriesFeed();
+        renderAlertsAndTools();
+        return ok;
+      }).catch((err) => {
+        console.error(err);
+        showSyncStatus('⚠️ Не збережено', true);
+        return false;
+      });
+      saveChain = run;
+      return run;
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (hasUnsavedChanges || pendingVersion) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    if (IS_TREE_PAGE && !IS_DEMO_ROUTE) showTreeGate('loading');
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user && user.uid !== OWNER_UID) {
+        // Сторонні облікові записи до хмарного архіву не допускаються
+        pendingAuthNotice = 'Цей обліковий запис не має доступу до родинного архіву. Увійдіть під обліковим записом власника.';
+        try { await signOut(auth); } catch (e) { console.error(e); }
+        return;
+      }
       currentUser = user ? { uid: user.uid, email: user.email } : null;
-      if (!isFamilySession()) familyEditUnlocked = false;
-      loadUserTree(false);
+      if (currentUser) {
+        loadOwnerTree();
+      } else {
+        await loadGuestTree();
+        if (pendingAuthNotice) {
+          openAuthModal();
+          showAuthError(pendingAuthNotice);
+          pendingAuthNotice = '';
+        }
+      }
     });
 
     function renderTree() {
@@ -2684,6 +3118,8 @@
       });
 
       const curYear = new Date().getFullYear();
+      const hiddenByLine = computeLineHidden(branchFilter, allFlat);
+      hiddenByLine.forEach(id => hiddenByCollapse.add(id));
 
       if (treeViewMode === 'list') {
         svg.style.display = 'none';
@@ -2696,7 +3132,7 @@
             <h4 class="font-serif-title text-xl font-bold text-[#24180d] mb-3">${escapeHtml(gen.title)}</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
               ${items.map(m => `
-                <button type="button" onclick="openViewModal('${gen.id}', '${m.id}')"
+                <button type="button" data-action="open-member" data-gen="${escapeHtml(gen.id)}" data-member="${escapeHtml(m.id)}"
                   class="text-left p-3 rounded-xl bg-[#f7f0e2] border border-[#c7b28e] hover:border-[#8c6628]">
                   <div class="text-[10px] uppercase font-bold text-[#7c5823]">${escapeHtml(m.role)} ${m.deceased ? '· 🕯️' : ''}</div>
                   <div class="font-bold text-sm text-[#24180d]">${escapeHtml(m.name)}</div>
@@ -2725,8 +3161,8 @@
           <span class="font-serif-title text-sm sm:text-base font-bold text-[#2b1d10] tracking-wide">${escapeHtml(gen.title)}</span>
           <span class="text-[#8e6d36] text-xs">❧</span>
           ${editable ? `
-            <button onclick="renameGeneration('${gen.id}')" class="text-xs text-[#735629] hover:text-[#234229] ml-1" title="Перейменувати">✏️</button>
-            <button onclick="deleteGeneration('${gen.id}')" class="text-xs text-[#8f6f42] hover:text-red-700" title="Видалити ряд">🗑️</button>
+            <button type="button" data-action="rename-gen" data-gen="${escapeHtml(gen.id)}" class="text-xs text-[#735629] hover:text-[#234229] ml-1" title="Перейменувати">✏️</button>
+            <button type="button" data-action="delete-gen" data-gen="${escapeHtml(gen.id)}" class="text-xs text-[#8f6f42] hover:text-red-700" title="Видалити ряд">🗑️</button>
           ` : ''}
         `;
         genRow.appendChild(header);
@@ -2737,8 +3173,6 @@
         gen.members.forEach((m, mIdx) => {
           if (hiddenByCollapse.has(m.id)) return;
 
-          if (branchFilter === 'paternal' && mIdx % 2 === 1 && m.role !== 'Я' && m.role !== 'Тато') return;
-          if (branchFilter === 'maternal' && mIdx % 2 === 0 && m.role !== 'Я' && m.role !== 'Мама') return;
           if (branchFilter === 'milestones') {
             const ym = String(m.dates || '').match(/\b(19\d\d|20\d\d)\b/);
             const age = ym ? curYear - parseInt(ym[1], 10) : 0;
@@ -2764,16 +3198,17 @@
 
           card.style.cssText = fanOffset;
           card.className = `medallion-node w-24 h-24 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center p-2 text-center cursor-pointer ${
-            m.photo ? 'portrait-medallion' : 'engraved-medallion'
+            safeImageSrc(m.photo) ? 'portrait-medallion' : 'engraved-medallion'
           } ${isMatch ? 'highlight-pulse' : ''}`;
 
           const eyelet = `<span class="absolute -top-2.5 left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full border-2 border-[#b88c3e] bg-[#24170c] shadow z-20"></span>`;
           const memTag = m.deceased ? `<span class="absolute -top-2 -right-2 text-xs bg-[#24170c] text-[#f3d794] border border-[#b88c3e] rounded-full px-1.5" title="Світла пам'ять">🕯️</span>` : '';
 
-          if (m.photo) {
+          const photoSrc = safeImageSrc(m.photo);
+          if (photoSrc) {
             card.innerHTML = `
               ${eyelet}${memTag}
-              <img src="${m.photo}" alt="${escapeHtml(m.name)}" class="w-full h-full rounded-full object-cover" />
+              <img src="${escapeHtml(photoSrc)}" alt="${escapeHtml(m.name)}" class="w-full h-full rounded-full object-cover" />
               <div class="nameplate-tag absolute -bottom-3.5 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold max-w-[132px] sm:max-w-[152px] truncate">
                 <span class="text-[#7c5823]">${escapeHtml(m.role)}:</span> ${escapeHtml(m.name)}
               </div>
@@ -2805,6 +3240,40 @@
 
       updateTreeEntryCard();
       requestAnimationFrame(drawOrganicBranches);
+    }
+
+    // Предки по лінії батька / матері рахуються за parentIds від картки «Я»
+    function ancestorsOf(startId, byId) {
+      const out = new Set();
+      const stack = startId ? [startId] : [];
+      while (stack.length) {
+        const id = stack.pop();
+        if (out.has(id)) continue;
+        out.add(id);
+        const m = byId.get(id);
+        (m ? m.parentIds || [] : []).forEach(pid => stack.push(pid));
+      }
+      return out;
+    }
+
+    function computeLineHidden(filter, allFlat) {
+      if (filter !== 'paternal' && filter !== 'maternal') return new Set();
+      const byId = new Map(allFlat.map(m => [m.id, m]));
+      const root = allFlat.find(m => /^я$/i.test(String(m.role || '').trim())) || (treeData.generations[0] && treeData.generations[0].members[0]);
+      if (!root) return new Set();
+      const parents = (root.parentIds || []).map(id => byId.get(id)).filter(Boolean);
+      const isFather = (m) => /тат|батьк|батько|отець|тато/i.test(m.role || '');
+      const isMother = (m) => /мам|мати|матір|неньк/i.test(m.role || '');
+      let father = parents.find(isFather);
+      let mother = parents.find(isMother);
+      if (!father) father = parents.find(x => x !== mother);
+      if (!mother) mother = parents.find(x => x !== father);
+      const paternal = ancestorsOf(father && father.id, byId);
+      const maternal = ancestorsOf(mother && mother.id, byId);
+      const hidden = filter === 'paternal'
+        ? [...maternal].filter(id => !paternal.has(id))
+        : [...paternal].filter(id => !maternal.has(id));
+      return new Set(hidden);
     }
 
     function updateTreeEntryCard() {
@@ -3221,8 +3690,8 @@
       document.getElementById('viewStory').textContent = m.story?.trim() ? m.story.trim() : 'Історія життя ще не додана.';
 
       const portraitWrap = document.getElementById('viewPortraitWrap');
-      if (m.photo) {
-        portraitWrap.innerHTML = `<img src="${m.photo}" alt="${escapeHtml(m.name)}" class="w-20 h-20 rounded-full object-cover border-4 border-[#b88c3e] shadow-md" />`;
+      if (safeImageSrc(m.photo)) {
+        portraitWrap.innerHTML = `<img src="${escapeHtml(safeImageSrc(m.photo))}" alt="${escapeHtml(m.name)}" class="w-20 h-20 rounded-full object-cover border-4 border-[#b88c3e] shadow-md" />`;
       } else {
         portraitWrap.innerHTML = `<div class="w-20 h-20 rounded-full engraved-medallion flex items-center justify-center font-serif-title text-2xl font-bold text-[#e5c377]">${escapeHtml((m.name || '?')[0].toUpperCase())}</div>`;
       }
@@ -3230,13 +3699,14 @@
       const gallerySec = document.getElementById('viewGallerySection');
       const galleryGrid = document.getElementById('viewGalleryGrid');
       galleryGrid.innerHTML = '';
-      if (Array.isArray(m.gallery) && m.gallery.length > 0) {
+      const viewGallery = sanitizeGallery(m.gallery);
+      if (viewGallery.length > 0) {
         gallerySec.classList.remove('hidden');
-        m.gallery.forEach((item, idx) => {
+        viewGallery.forEach((item, idx) => {
           const card = document.createElement('div');
           card.className = 'bg-white border border-[#c7b28e] rounded-xl overflow-hidden shadow-sm cursor-pointer';
-          card.onclick = () => openLightbox(genId, memberId, idx);
-          card.innerHTML = `<img src="${item.url}" class="w-full h-28 object-cover" /><p class="text-[11px] p-1.5 text-[#5c4830] truncate">${escapeHtml(item.caption || 'Натисніть')}</p>`;
+          card.onclick = () => openSimpleLightbox(item.url, item.caption || '');
+          card.innerHTML = `<img src="${escapeHtml(item.url)}" alt="" class="w-full h-28 object-cover" /><p class="text-[11px] p-1.5 text-[#5c4830] truncate">${escapeHtml(item.caption || 'Натисніть')}</p>`;
           galleryGrid.appendChild(card);
         });
       } else {
@@ -3311,7 +3781,7 @@
       if (!canEditTree()) return;
       const title = prompt('Назва нового покоління:', 'Нове покоління');
       if (!title) return;
-      const newGen = { id: 'gen-' + Date.now(), title: title.trim(), members: [] };
+      const newGen = { id: makeId('gen'), title: title.trim(), members: [] };
       if (position === 'top') treeData.generations.unshift(newGen);
       else treeData.generations.push(newGen);
       logActivity(`Додано покоління «${title.trim()}»`);
@@ -3332,14 +3802,25 @@
       }
     }
 
+    function removeMemberReferences(ids) {
+      treeData.generations.forEach(g => g.members.forEach(m => {
+        m.parentIds = (m.parentIds || []).filter(id => !ids.has(id));
+        if (m.spouseId && ids.has(m.spouseId)) m.spouseId = '';
+      }));
+    }
+
     function deleteGeneration(genId) {
       if (!canEditTree()) return;
       if (treeData.generations.length <= 1) {
         alert('Повинно залишитися хоча б одне покоління.');
         return;
       }
-      if (!confirm('Видалити це покоління разом з усіма записами в ньому?')) return;
+      const gen = treeData.generations.find(g => g.id === genId);
+      if (!gen) return;
+      if (!confirm(`Видалити покоління «${gen.title}» разом з усіма записами в ньому (${gen.members.length})?`)) return;
       treeData.generations = treeData.generations.filter(g => g.id !== genId);
+      removeMemberReferences(new Set(gen.members.map(m => m.id)));
+      logActivity(`Видалено покоління «${gen.title}»`);
       saveData();
       renderCodex();
       renderTree();
@@ -3356,7 +3837,8 @@
 
       if (memberId) {
         const gen = treeData.generations.find(g => g.id === genId);
-        const m = gen.members.find(x => x.id === memberId);
+        const m = gen ? gen.members.find(x => x.id === memberId) : null;
+        if (!m) return;
         document.getElementById('modalTitle').textContent = `${m.role} — ${m.name}`;
         document.getElementById('memberRole').value = m.role;
         document.getElementById('memberName').value = m.name;
@@ -3389,22 +3871,84 @@
       document.getElementById('memberModal').classList.add('hidden');
     }
 
-    document.getElementById('memberForm').addEventListener('submit', (e) => {
+    function validateDates(text) {
+      const value = String(text || '').trim();
+      if (!value) return '';
+      const curYear = new Date().getFullYear();
+      const years = [...value.matchAll(/\b(\d{4})\b/g)].map(x => parseInt(x[1], 10));
+      for (const y of years) {
+        if (y < 1000 || y > curYear) return `Рік ${y} виглядає неправильно (допустимо 1000–${curYear}).`;
+      }
+      if (years.length >= 2 && years[0] > years[1]) return 'Рік смерті не може бути раніше за рік народження.';
+      for (const x of value.matchAll(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?\b/g)) {
+        const day = parseInt(x[1], 10);
+        const month = parseInt(x[2], 10);
+        if (month < 1 || month > 12 || day < 1 || day > 31) return `Дата «${x[0]}» некоректна. Формат: ДД.ММ.РРРР, напр. 05.03.1954.`;
+      }
+      return '';
+    }
+
+    function descendantsOf(memberId) {
+      const all = treeData.generations.flatMap(g => g.members);
+      const out = new Set();
+      const stack = [memberId];
+      while (stack.length) {
+        const id = stack.pop();
+        all.forEach(m => {
+          if ((m.parentIds || []).includes(id) && !out.has(m.id)) {
+            out.add(m.id);
+            stack.push(m.id);
+          }
+        });
+      }
+      return out;
+    }
+
+    function validateRelations(memberId, parentIds, spouseId) {
+      if (parentIds.length > 2) return 'Оберіть не більше двох батьків.';
+      if (memberId) {
+        const desc = descendantsOf(memberId);
+        const bad = parentIds.find(id => desc.has(id));
+        if (bad) return `«${(findMember(bad) || {}).name || 'Ця людина'}» є нащадком цієї людини, тож не може бути її батьком чи матір'ю.`;
+      }
+      if (spouseId && parentIds.includes(spouseId)) return 'Одна й та сама людина не може бути і батьком/матір\'ю, і партнером.';
+      return '';
+    }
+
+    document.getElementById('memberForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!canEditTree()) return;
       const genId = document.getElementById('editGenId').value;
       const memberId = document.getElementById('editMemberId').value;
       const gen = treeData.generations.find(g => g.id === genId);
+      if (!gen) {
+        alert('Це покоління вже видалено (можливо, з іншого пристрою). Закрийте вікно і спробуйте ще раз.');
+        return;
+      }
       const existing = memberId ? gen.members.find(x => x.id === memberId) : null;
 
+      const role = document.getElementById('memberRole').value.trim();
+      const name = document.getElementById('memberName').value.trim();
+      const dates = document.getElementById('memberDates').value.trim();
       const selectedParents = Array.from(document.getElementById('memberParentsSelect').selectedOptions).map(o => o.value);
       const selectedSpouse = document.getElementById('memberSpouseSelect').value;
 
+      const problem = (!role && 'Вкажіть роль у сім\'ї (напр. Мама, Дідусь).')
+        || (!name && 'Вкажіть ім\'я.')
+        || validateDates(dates)
+        || validateRelations(memberId, selectedParents, selectedSpouse);
+      if (problem) {
+        alert(problem);
+        return;
+      }
+
+      const newId = existing ? existing.id : makeId('m');
       const memberObj = {
-        id: memberId || 'm-' + Date.now(),
-        role: document.getElementById('memberRole').value.trim(),
-        name: document.getElementById('memberName').value.trim(),
-        dates: document.getElementById('memberDates').value.trim(),
+        ...(existing || {}),
+        id: newId,
+        role,
+        name,
+        dates,
         birthplace: document.getElementById('memberBirthplace').value.trim(),
         occupation: document.getElementById('memberOccupation').value.trim(),
         quote: document.getElementById('memberQuote').value.trim(),
@@ -3413,59 +3957,115 @@
         parentIds: selectedParents,
         spouseId: selectedSpouse,
         story: document.getElementById('memberStory').value.trim(),
-        photo: tempMainPhoto,
-        gallery: tempGallery,
+        photo: safeImageSrc(tempMainPhoto),
+        gallery: sanitizeGallery(tempGallery),
         notes: existing?.notes || []
       };
 
-      if (memberId) {
+      // Партнерство взаємне: прибираємо старий зв'язок і ставимо зворотний
+      const prevSpouse = existing ? existing.spouseId : '';
+      if (prevSpouse && prevSpouse !== selectedSpouse) {
+        const old = findMember(prevSpouse);
+        if (old && old.spouseId === newId) old.spouseId = '';
+      }
+      if (selectedSpouse) {
+        const partner = findMember(selectedSpouse);
+        if (partner && !partner.spouseId) partner.spouseId = newId;
+      }
+
+      if (existing) {
         const idx = gen.members.findIndex(x => x.id === memberId);
         gen.members[idx] = memberObj;
         logActivity(`Оновлено картку: ${memberObj.name}`);
       } else {
         gen.members.push(memberObj);
+        // Повторне натискання «Зберегти» оновить цю ж картку, а не створить дублікат
+        document.getElementById('editMemberId').value = newId;
         logActivity(`Додано людину: ${memberObj.name}`);
       }
-
-      saveData();
       renderTree();
-      closeMemberModal();
+
+      const submitBtn = e.submitter || document.querySelector('#memberForm button[type="submit"]');
+      const prevText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Збереження...'; }
+      const ok = await saveData();
+      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = prevText; }
+      // Якщо не збереглося (наприклад, немає інтернету) — вікно лишається відкритим для повтору
+      if (ok || !findMember(newId)) closeMemberModal();
     });
 
-    function deleteCurrentMember() {
+    async function deleteCurrentMember() {
       if (!canEditTree()) return;
       if (!confirm('Видалити цього члена родини?')) return;
       const genId = document.getElementById('editGenId').value;
       const memberId = document.getElementById('editMemberId').value;
       const gen = treeData.generations.find(g => g.id === genId);
+      if (!gen) { closeMemberModal(); return; }
       gen.members = gen.members.filter(x => x.id !== memberId);
+      removeMemberReferences(new Set([memberId]));
       logActivity('Видалено запис члена родини');
-      saveData();
       renderTree();
       closeMemberModal();
+      await saveData();
     }
 
     function compressImage(file, maxSize = 320, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
+        reader.onerror = () => reject(reader.error || new Error('read-failed'));
         reader.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const canvas = document.createElement('canvas');
-            let w = img.width, h = img.height;
-            if (w > h && w > maxSize) { h = (h * maxSize) / w; w = maxSize; }
-            else if (h > maxSize) { w = (w * maxSize) / h; h = maxSize; }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            try {
+              const canvas = document.createElement('canvas');
+              let w = img.width, h = img.height;
+              if (!w || !h) throw new Error('empty-image');
+              if (w > h && w > maxSize) { h = (h * maxSize) / w; w = maxSize; }
+              else if (h > maxSize) { w = (w * maxSize) / h; h = maxSize; }
+              canvas.width = Math.round(w);
+              canvas.height = Math.round(h);
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const url = canvas.toDataURL('image/jpeg', quality);
+              if (!safeImageSrc(url)) throw new Error('bad-output');
+              resolve(url);
+            } catch (err) {
+              reject(err);
+            }
           };
-          img.onerror = reject;
+          img.onerror = () => reject(new Error('decode-failed'));
           img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
       });
+    }
+
+    const IMAGE_MAX_BYTES = 25 * 1024 * 1024;
+
+    // Повертає data URL або '' (і сам показує зрозуміле повідомлення)
+    async function readImageFile(file, maxSize, quality) {
+      if (!file) return '';
+      const name = String(file.name || '').toLowerCase();
+      const type = String(file.type || '').toLowerCase();
+      const isHeic = /\.(heic|heif)$/.test(name) || /heic|heif/.test(type);
+      const looksLikeImage = type.startsWith('image/') || /\.(jpe?g|png|gif|webp|bmp|heic|heif)$/.test(name);
+      if (!looksLikeImage) {
+        alert('Це не зображення. Оберіть фото у форматі JPG, PNG або WebP.');
+        return '';
+      }
+      if (file.size > IMAGE_MAX_BYTES) {
+        alert('Файл завеликий (понад 25 МБ). Оберіть менше фото.');
+        return '';
+      }
+      try {
+        return await compressImage(file, maxSize, quality);
+      } catch (err) {
+        console.error('Image processing failed:', err);
+        alert(isHeic
+          ? 'Цей браузер не відкриває фото у форматі HEIC/HEIF (iPhone). Збережіть фото як JPEG (iPhone: Параметри → Камера → Формати → «Найсумісніший») або зробіть знімок екрана й завантажте його.'
+          : 'Не вдалося обробити зображення. Спробуйте інше фото у форматі JPG або PNG.');
+        return '';
+      }
     }
 
     const dropzone = document.getElementById('mainPhotoDropzone');
@@ -3477,14 +4077,17 @@
     dropzone.addEventListener('drop', async (e) => {
       e.preventDefault();
       dropzone.classList.remove('dropzone-active');
-      if (e.dataTransfer.files[0]) {
-        tempMainPhoto = await compressImage(e.dataTransfer.files[0]);
+      const url = await readImageFile(e.dataTransfer.files[0], 320, 0.72);
+      if (url) {
+        tempMainPhoto = url;
         updateMainPhotoUI();
       }
     });
     mainPhotoInput.addEventListener('change', async (e) => {
-      if (e.target.files[0]) {
-        tempMainPhoto = await compressImage(e.target.files[0]);
+      const url = await readImageFile(e.target.files[0], 320, 0.72);
+      e.target.value = '';
+      if (url) {
+        tempMainPhoto = url;
         updateMainPhotoUI();
       }
     });
@@ -3499,8 +4102,9 @@
     function updateMainPhotoUI() {
       const wrap = document.getElementById('mainPhotoPreviewWrap');
       const hint = document.getElementById('mainPhotoHint');
-      if (tempMainPhoto) {
-        document.getElementById('mainPhotoPreview').src = tempMainPhoto;
+      updatePhotoSizeInfo();
+      if (safeImageSrc(tempMainPhoto)) {
+        document.getElementById('mainPhotoPreview').src = safeImageSrc(tempMainPhoto);
         wrap.classList.remove('hidden');
         hint.classList.add('hidden');
       } else {
@@ -3515,23 +4119,43 @@
         alert('Можна додати максимум 3 пам\'ятні світлини.');
         return;
       }
-      const dataUrl = await compressImage(e.target.files[0], 420, 0.7);
+      const dataUrl = await readImageFile(e.target.files[0], 420, 0.7);
+      if (!dataUrl) {
+        e.target.value = '';
+        return;
+      }
       const caption = prompt('Підпис до фото (необов\'язково):', '') || '';
       tempGallery.push({ url: dataUrl, caption });
       e.target.value = '';
       renderGalleryUI();
     });
 
+    // Індикатор: скільки місця займуть фото цієї людини в її документі Firestore
+    function updatePhotoSizeInfo() {
+      const el = document.getElementById('photoSizeInfo');
+      if (!el) return;
+      if (!tempMainPhoto && tempGallery.length === 0) {
+        el.textContent = '';
+        return;
+      }
+      const bytes = photoJson({ photo: tempMainPhoto, gallery: tempGallery }).length;
+      const kb = Math.max(1, Math.round(bytes / 1024));
+      const limit = Math.round(DOC_SOFT_LIMIT / 1024);
+      el.textContent = `Обсяг фото цієї людини: ${kb} КБ з ${limit} КБ`;
+      el.className = 'text-[11px] mt-1.5 ' + (bytes > DOC_SOFT_LIMIT * 0.8 ? 'text-red-700 font-semibold' : 'text-[#6e583b]');
+    }
+
     function renderGalleryUI() {
+      updatePhotoSizeInfo();
       const box = document.getElementById('galleryContainer');
       box.innerHTML = '';
       tempGallery.forEach((item, idx) => {
         const div = document.createElement('div');
         div.className = 'relative border border-[#c7b28e] rounded-lg overflow-hidden bg-white';
         div.innerHTML = `
-          <img src="${item.url}" class="w-full h-24 object-cover" />
+          <img src="${escapeHtml(safeImageSrc(item.url))}" alt="" class="w-full h-24 object-cover" />
           <p class="text-[10px] p-1 truncate text-[#5c4830]">${escapeHtml(item.caption || 'Без підпису')}</p>
-          <button type="button" onclick="removeGalleryItem(${idx})"
+          <button type="button" data-action="remove-gallery" data-idx="${idx}" aria-label="Видалити світлину"
             class="absolute top-1 right-1 bg-black/65 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center">&times;</button>
         `;
         box.appendChild(div);
@@ -3591,7 +4215,7 @@
 
     function closeTreeFullscreen(fromHistory = false) {
       if (IS_TREE_PAGE) {
-        if (fromHistory !== 'silent') location.href = HOME_PAGE_URL;
+        if (fromHistory !== 'silent') goHome();
         return;
       }
       if (!isTreeFullscreen()) return;
@@ -3619,10 +4243,16 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (IS_TREE_PAGE || e.key !== 'Escape' || !isTreeFullscreen()) return;
-      // Не закриваємо дерево, якщо поверх відкрите модальне вікно
-      const openModal = Array.from(document.querySelectorAll('.fixed.inset-0')).some(el => el.id !== 'treeViewport' && getComputedStyle(el).display !== 'none');
-      if (!openModal) closeTreeFullscreen();
+      if (e.key !== 'Escape') return;
+      // Спершу Escape закриває верхнє модальне вікно
+      const modals = ['lightboxModal', 'viewMemberModal', 'memberModal', 'cipherModal', 'inviteModal', 'authModal'];
+      const open = modals.map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden'));
+      if (open) {
+        open.classList.add('hidden');
+        return;
+      }
+      if (!document.getElementById('treeGate').classList.contains('hidden')) return;
+      if (isTreeFullscreen()) closeTreeFullscreen();
     });
 
     function changeZoom(delta) {
@@ -3666,9 +4296,10 @@
       const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'rodove-derevo-backup.json';
+      a.download = `rodove-derevo-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      localStorage.setItem('ft_last_backup_ts', String(Date.now()));
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      try { localStorage.setItem('ft_last_backup_ts', String(Date.now())); } catch {}
     }
 
     function importJSON(e) {
@@ -3683,7 +4314,8 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!parsed.generations) throw new Error();
+          if (!parsed || !Array.isArray(parsed.generations)) throw new Error();
+          if (!confirm('Імпорт ЗАМІНИТЬ поточне дерево вмістом файлу. Продовжити?')) return;
           treeData = normalizeTreeData(parsed);
           logActivity('Імпортовано резервну копію JSON');
           saveData();
@@ -3698,7 +4330,7 @@
     }
 
     function openInviteModal() {
-      document.getElementById('inviteUrlText').textContent = window.location.href;
+      document.getElementById('inviteUrlText').textContent = location.origin + '/';
       document.getElementById('inviteModal').classList.remove('hidden');
     }
 
@@ -3707,7 +4339,7 @@
     }
 
     async function copyInviteText() {
-      const text = `Запрошуємо до родового дерева: ${window.location.href}\nВідкрийте сайт → «Увійти / Реєстрація» → «Вхід за шифром родини».`;
+      const text = `Запрошуємо до родового дерева: ${location.origin}/\nВідкрийте сайт → «Увійти» → email і пароль облікового запису архіву.`;
       try {
         await navigator.clipboard.writeText(text);
         alert('Текст запрошення скопійовано!');
@@ -3716,55 +4348,27 @@
       }
     }
 
-    function switchAuthTab(tab) {
-      const personalTab = document.getElementById('tabPersonalBtn');
-      const familyTab = document.getElementById('tabFamilyBtn');
-      const personalForm = document.getElementById('authForm');
-      const familyForm = document.getElementById('familyAuthForm');
-
-      document.getElementById('authError').classList.add('hidden');
-      document.getElementById('familyAuthError').classList.add('hidden');
-
-      if (tab === 'family') {
-        familyTab.className = 'py-2 rounded-lg bg-[#fcf8f0] text-[#24180d] shadow-sm transition';
-        personalTab.className = 'py-2 rounded-lg text-[#695236] hover:text-[#24180d] transition';
-        familyForm.classList.remove('hidden');
-        personalForm.classList.add('hidden');
-      } else {
-        personalTab.className = 'py-2 rounded-lg bg-[#fcf8f0] text-[#24180d] shadow-sm transition';
-        familyTab.className = 'py-2 rounded-lg text-[#695236] hover:text-[#24180d] transition';
-        personalForm.classList.remove('hidden');
-        familyForm.classList.add('hidden');
-      }
+    function showAuthError(text, isInfo = false) {
+      const err = document.getElementById('authError');
+      err.textContent = text;
+      err.classList.toggle('text-red-700', !isInfo);
+      err.classList.toggle('text-[#234229]', isInfo);
+      err.classList.remove('hidden');
     }
 
-    function openAuthModal(defaultTab = 'personal') {
+    function openAuthModal() {
       document.getElementById('authError').classList.add('hidden');
-      document.getElementById('familyAuthError').classList.add('hidden');
-      document.getElementById('adminCodeError').classList.add('hidden');
-
       if (currentUser) {
         document.getElementById('loggedInView').classList.remove('hidden');
         document.getElementById('authFormsWrapper').classList.add('hidden');
-        document.getElementById('loggedInEmail').textContent = isFamilySession()
-          ? `Родина ${FAMILY_CONFIG.familyName}`
-          : currentUser.email;
-        document.getElementById('switchToFamilyBtn').classList.toggle('hidden', isFamilySession());
-        document.getElementById('switchToPersonalBtn').classList.toggle('hidden', !isFamilySession());
-
-        const adminBox = document.getElementById('adminCodeBox');
-        const privText = document.getElementById('editPrivilegeText');
-        if (isFamilySession() && FAMILY_CONFIG.adminEditCode && !familyEditUnlocked) {
-          adminBox.classList.remove('hidden');
-          privText.textContent = '👁 Режим «Тільки перегляд». Введіть шифр редагування, щоб змінювати дерево.';
-        } else {
-          adminBox.classList.add('hidden');
-          privText.textContent = '☁️ Усі зміни зберігаються у хмарній базі Firebase.';
-        }
+        document.getElementById('loggedInEmail').textContent = currentUser.email || 'власник архіву';
+        document.getElementById('editPrivilegeText').textContent = loadFailed
+          ? '⚠️ Дерево не завантажилося — редагування вимкнено, щоб не затерти архів.'
+          : '☁️ Усі зміни зберігаються в хмарі й синхронізуються між пристроями.';
       } else {
         document.getElementById('loggedInView').classList.add('hidden');
         document.getElementById('authFormsWrapper').classList.remove('hidden');
-        switchAuthTab(defaultTab);
+        setTimeout(() => document.getElementById('authEmail').focus(), 50);
       }
       document.getElementById('authModal').classList.remove('hidden');
     }
@@ -3773,223 +4377,125 @@
       document.getElementById('authModal').classList.add('hidden');
     }
 
-    function isFamilyEmail(email) {
-      return String(email || '').trim().toLowerCase() === FAMILY_CONFIG.firebaseEmail.toLowerCase();
-    }
-
     function personalAuthMessage(e) {
       const messages = {
-        'auth/email-already-in-use': 'Цей email вже зареєстрований. Натисніть «Увійти» або «Забули пароль?».',
-        'auth/invalid-credential': 'Невірний email або пароль. Якщо ви ще не реєструвалися — натисніть «Створити своє дерево».',
+        'auth/invalid-credential': 'Невірний email або пароль.',
         'auth/invalid-login-credentials': 'Невірний email або пароль.',
-        'auth/user-not-found': 'Акаунт із таким email не знайдено.',
-        'auth/wrong-password': 'Невірний пароль.',
-        'auth/weak-password': 'Пароль занадто простий (мінімум 6 символів).',
+        'auth/user-not-found': 'Невірний email або пароль.',
+        'auth/wrong-password': 'Невірний email або пароль.',
         'auth/invalid-email': 'Некоректний формат email.',
         'auth/missing-email': 'Введіть email.',
-        'auth/too-many-requests': 'Забагато спроб. Зачекайте кілька хвилин або скиньте пароль.',
-        'auth/network-request-failed': 'Немає з’єднання з мережею. Перевірте інтернет.',
+        'auth/missing-password': 'Введіть пароль.',
+        'auth/too-many-requests': 'Забагато спроб входу. Зачекайте кілька хвилин або скиньте пароль через «Забули пароль?».',
+        'auth/network-request-failed': 'Немає з’єднання з інтернетом. Перевірте мережу і спробуйте ще раз.',
         'auth/operation-not-allowed': 'У Firebase вимкнено вхід за Email/Password (Authentication → Sign-in method).',
-        'auth/user-disabled': 'Цей акаунт вимкнено адміністратором.'
+        'auth/user-disabled': 'Цей обліковий запис вимкнено адміністратором.'
       };
-      return messages[e.code] || ('Помилка: ' + (e.code || e.message));
+      return messages[e && e.code] || ('Не вдалося увійти. ' + ((e && e.code) ? `(код: ${e.code})` : 'Спробуйте ще раз.'));
     }
 
-    async function handleAuth(mode) {
-      const err = document.getElementById('authError');
-      err.classList.add('hidden');
-      err.classList.add('text-red-700');
-      err.classList.remove('text-[#234229]');
-
+    async function handleAuth() {
       const email = document.getElementById('authEmail').value.trim();
-      const pass = document.getElementById('authPassword').value;
-      if (!email || pass.length < 6) {
-        err.textContent = 'Введіть коректний email та пароль (від 6 символів).';
-        err.classList.remove('hidden');
-        return;
-      }
-      // Технічний email родини не можна використовувати як особистий акаунт
-      if (isFamilyEmail(email)) {
-        err.textContent = 'Це службова адреса родинного дерева. Для неї використовуйте вкладку «Вхід за шифром родини».';
-        err.classList.remove('hidden');
-        return;
-      }
+      const passInput = document.getElementById('authPassword');
+      const pass = passInput.value;
+      document.getElementById('authError').classList.add('hidden');
 
+      if (!email && !pass) return showAuthError('Введіть email і пароль.');
+      if (!email) return showAuthError('Введіть email.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAuthError('Некоректний формат email.');
+      if (!pass) return showAuthError('Введіть пароль.');
+      if (!navigator.onLine) return showAuthError('Немає з’єднання з інтернетом. Перевірте мережу і спробуйте ще раз.');
+
+      const btn = document.getElementById('authSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Вхід...';
       try {
-        if (mode === 'register') {
-          const guestSnapshot = localStorage.getItem('ft_data_guest');
-          await createUserWithEmailAndPassword(auth, email, pass);
-          if (hasGuestModifications(guestSnapshot)) {
-            treeData = await decodeStoredTree(JSON.parse(guestSnapshot));
-            await writeTreeToCloud(doc(db, 'familyTrees', auth.currentUser.uid));
-            localStorage.removeItem('ft_data_guest');
-            enterTreeWorkspace();
-          }
-        } else {
-          await signInWithEmailAndPassword(auth, email, pass);
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        passInput.value = '';
+        if (cred.user.uid !== OWNER_UID) {
+          // onAuthStateChanged сам вийде з цього акаунта
+          showAuthError('Цей обліковий запис не має доступу до родинного архіву. Увійдіть під обліковим записом власника.');
+          return;
         }
-        document.getElementById('authPassword').value = '';
         closeAuthModal();
       } catch (e) {
         console.error('Email auth failed:', e);
-        err.textContent = personalAuthMessage(e);
-        err.classList.remove('hidden');
+        showAuthError(personalAuthMessage(e));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Увійти';
       }
     }
 
     async function handlePasswordReset() {
-      const err = document.getElementById('authError');
       const email = document.getElementById('authEmail').value.trim();
-      err.classList.remove('hidden');
-      if (!email) {
-        err.textContent = 'Введіть email у поле вище, і ми надішлемо лист для скидання пароля.';
-        return;
-      }
-      if (isFamilyEmail(email)) {
-        err.textContent = 'Для родинного дерева пароль не потрібен — увійдіть за шифром родини.';
-        return;
-      }
+      if (!email) return showAuthError('Введіть email у поле вище, і ми надішлемо лист для скидання пароля.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showAuthError('Некоректний формат email.');
       try {
         await sendPasswordResetEmail(auth, email);
-        err.classList.remove('text-red-700');
-        err.classList.add('text-[#234229]');
-        err.textContent = 'Якщо такий акаунт існує, лист для скидання пароля вже надіслано. Перевірте пошту (і «Спам»).';
+        showAuthError('Якщо такий акаунт існує, лист для скидання пароля вже надіслано. Перевірте пошту (і «Спам»).', true);
       } catch (e) {
-        err.classList.add('text-red-700');
-        err.textContent = personalAuthMessage(e);
-      }
-    }
-
-    // Перемикання між особистим деревом (email) і родинним (шифр) без конфлікту сесій
-    async function switchAccount(tab) {
-      await logout();
-      openAuthModal(tab);
-    }
-
-    // SHA-256: WebCrypto (HTTPS), а якщо він недоступний (наприклад, http://) — компактна JS-реалізація
-    function sha256HexFallback(bytes) {
-      const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
-      const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
-      const len = bytes.length;
-      const total = ((len + 9 + 63) >> 6) << 6;
-      const m = new Uint8Array(total);
-      m.set(bytes);
-      m[len] = 0x80;
-      const bitLen = len * 8;
-      m[total - 4] = (bitLen >>> 24) & 255; m[total - 3] = (bitLen >>> 16) & 255;
-      m[total - 2] = (bitLen >>> 8) & 255; m[total - 1] = bitLen & 255;
-      const w = new Uint32Array(64);
-      const rotr = (x, n) => (x >>> n) | (x << (32 - n));
-      for (let off = 0; off < total; off += 64) {
-        for (let i = 0; i < 16; i++) {
-          w[i] = (m[off + i * 4] << 24) | (m[off + i * 4 + 1] << 16) | (m[off + i * 4 + 2] << 8) | m[off + i * 4 + 3];
-        }
-        for (let i = 16; i < 64; i++) {
-          const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
-          const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
-          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
-        }
-        let [a, b, c, d, e, f, g, h] = H;
-        for (let i = 0; i < 64; i++) {
-          const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
-          const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
-          h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
-        }
-        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
-        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
-      }
-      return H.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
-    }
-
-    async function sha256Hex(text) {
-      const bytes = new TextEncoder().encode(text);
-      if (window.crypto && crypto.subtle) {
-        try {
-          const buf = await crypto.subtle.digest('SHA-256', bytes);
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        } catch {}
-      }
-      return sha256HexFallback(bytes);
-    }
-
-    function familyAuthMessage(code) {
-      const messages = {
-        'auth/operation-not-allowed': 'У Firebase вимкнено вхід за Email/Password. Увімкніть його: Firebase Console → Authentication → Sign-in method → Email/Password.',
-        'auth/email-already-in-use': 'Родинний акаунт у Firebase вже існує, але з іншим паролем. Встановіть йому пароль, що дорівнює родинному шифру (див. інструкцію адміністратора).',
-        'auth/too-many-requests': 'Забагато спроб входу. Зачекайте кілька хвилин і спробуйте знову.',
-        'auth/network-request-failed': 'Немає з’єднання з мережею. Перевірте інтернет і спробуйте знову.',
-        'auth/user-disabled': 'Родинний акаунт вимкнено у Firebase Console.',
-        'auth/weak-password': 'Родинний шифр закороткий для Firebase (потрібно щонайменше 6 символів).'
-      };
-      return messages[code] || null;
-    }
-
-    async function handleFamilyLogin() {
-      const err = document.getElementById('familyAuthError');
-      const input = document.getElementById('familyLocalPassword');
-      err.classList.add('hidden');
-
-      const enteredCode = input.value.trim();
-      const showErr = (text) => {
-        err.textContent = text;
-        err.classList.remove('hidden');
-      };
-
-      if (!enteredCode) {
-        showErr('Введіть шифр родини.');
-        return;
-      }
-
-      // 1) Перевіряємо шифр локально за хешем (без зберігання шифру у відкритому вигляді)
-      const codeHash = await sha256Hex(enteredCode);
-      if (codeHash !== FAMILY_CONFIG.familyCodeSha256) {
-        showErr('Невірний шифр родини.');
-        return;
-      }
-
-      // 2) Входимо в спільний Firebase-акаунт родини: пароль = родинний шифр
-      try {
-        try {
-          await signInWithEmailAndPassword(auth, FAMILY_CONFIG.firebaseEmail, enteredCode);
-        } catch (e) {
-          const notFound = e.code === 'auth/invalid-credential' || e.code === 'auth/user-not-found' || e.code === 'auth/invalid-login-credentials';
-          if (!notFound) throw e;
-          // Акаунта ще немає — створюємо його один раз (шифр уже перевірено за хешем)
-          await createUserWithEmailAndPassword(auth, FAMILY_CONFIG.firebaseEmail, enteredCode);
-        }
-        input.value = '';
-        closeAuthModal();
-      } catch (e) {
-        console.error('Family login failed:', e);
-        showErr(familyAuthMessage(e.code) || ('Не вдалося увійти в родинний акаунт: ' + (e.code || e.message)));
-      }
-    }
-
-    function unlockFamilyEditing() {
-      const input = document.getElementById('adminEditInput');
-      const err = document.getElementById('adminCodeError');
-      if (input.value === FAMILY_CONFIG.adminEditCode) {
-        familyEditUnlocked = true;
-        input.value = '';
-        err.classList.add('hidden');
-        showSyncStatus('☁️ Збережено');
-        updateAuthUI();
-        enterTreeWorkspace();
-        closeAuthModal();
-      } else {
-        err.textContent = 'Невірний шифр редагування.';
-        err.classList.remove('hidden');
+        showAuthError(personalAuthMessage(e));
       }
     }
 
     async function logout() {
-      closeTreeFullscreen('silent');
-      familyEditUnlocked = false;
+      if (hasUnsavedChanges && !confirm('Є незбережені зміни. Все одно вийти?')) return;
+      stopCloudSync();
+      loadedFromCloud = false;
       isWorkspaceActive = false;
       isDemoPreview = false;
-      await signOut(auth);
-      document.getElementById('syncBadge').classList.add('hidden');
       closeAuthModal();
+      try {
+        await signOut(auth);
+      } catch (e) {
+        console.error(e);
+        alert('Не вдалося вийти. Перевірте інтернет і спробуйте ще раз.');
+        return;
+      }
+      document.getElementById('syncBadge').classList.add('hidden');
+    }
+
+    // ---------- Екран завантаження / входу для сторінки дерева ----------
+    function showTreeGate(mode, message = '') {
+      const gate = document.getElementById('treeGate');
+      const title = document.getElementById('treeGateTitle');
+      const text = document.getElementById('treeGateText');
+      const spinner = document.getElementById('treeGateSpinner');
+      const actions = document.getElementById('treeGateActions');
+      actions.innerHTML = '';
+      const addBtn = (label, handler, primary = false) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.className = primary
+          ? 'px-5 py-2.5 text-sm font-semibold bg-[#234229] hover:bg-[#19301e] text-[#f9f2e4] border border-[#8e6d36] rounded-xl shadow'
+          : 'px-4 py-2.5 text-sm font-semibold bg-[#efe6d5] hover:bg-[#e2d4ba] text-[#291e14] border border-[#b59763] rounded-xl';
+        b.addEventListener('click', handler);
+        actions.appendChild(b);
+      };
+      spinner.classList.toggle('hidden', mode !== 'loading');
+      if (mode === 'loading') {
+        title.textContent = 'Завантаження дерева...';
+        text.textContent = 'Підключаємося до хмарного архіву роду.';
+      } else if (mode === 'login') {
+        title.textContent = 'Увійдіть, щоб переглянути дерево';
+        text.textContent = 'Родове дерево відкривається після входу в обліковий запис архіву.';
+        addBtn('Увійти', () => openAuthModal(), true);
+        addBtn('Переглянути приклад', () => { location.href = TREE_PAGE_URL + '?demo=1'; });
+        addBtn('На головну', goHome);
+      } else {
+        title.textContent = 'Не вдалося завантажити дерево';
+        text.textContent = message || 'Сталася помилка під час завантаження.';
+        addBtn('Повторити', () => loadOwnerTree(), true);
+        if (IS_TREE_PAGE) addBtn('На головну', goHome);
+        else addBtn('Закрити', hideTreeGate);
+      }
+      gate.classList.remove('hidden');
+    }
+
+    function hideTreeGate() {
+      document.getElementById('treeGate').classList.add('hidden');
     }
 
     function updateAuthUI() {
@@ -3999,28 +4505,24 @@
       const backBtn = document.getElementById('backToTreeBtn');
       const fsAuth = document.getElementById('fsAuthBtn');
       if (fsAuth) fsAuth.textContent = currentUser ? 'Профіль' : 'Увійти';
+      document.getElementById('cipherBtn').classList.toggle('hidden', Boolean(currentUser));
 
       if (isDemoPreview) {
         title.textContent = 'Родове Дерево · Приклад';
         status.textContent = 'Перегляд зразкового дерева (4 покоління)';
-        btn.textContent = 'Увійти / Реєстрація';
+        btn.textContent = 'Увійти';
         if (!isWorkspaceActive) backBtn.textContent = 'Родинний архів →';
-      } else if (currentUser && isFamilySession()) {
+      } else if (isOwnerSession()) {
         title.textContent = `Родове Дерево · Родина ${FAMILY_CONFIG.familyName}`;
-        status.textContent = canEditTree()
-          ? `Спільний сімейний архів родини ${FAMILY_CONFIG.familyName}`
-          : `Родина ${FAMILY_CONFIG.familyName} · Режим перегляду`;
-        btn.textContent = 'Профіль';
-        if (!isWorkspaceActive) backBtn.textContent = 'Мій архів →';
-      } else if (currentUser) {
-        title.textContent = 'Родове Дерево';
-        status.textContent = `Хмарний архів: ${currentUser.email}`;
+        status.textContent = loadFailed
+          ? 'Дерево не завантажилося — лише перегляд'
+          : `Хмарний архів родини ${FAMILY_CONFIG.familyName}`;
         btn.textContent = 'Профіль';
         if (!isWorkspaceActive) backBtn.textContent = 'Мій архів →';
       } else {
         title.textContent = 'Родове Дерево';
-        status.textContent = 'Гостьовий режим — увійдіть або оберіть родину';
-        btn.textContent = 'Увійти / Реєстрація';
+        status.textContent = 'Гостьовий режим — чернетка зберігається лише в цьому браузері';
+        btn.textContent = 'Увійти';
         if (!isWorkspaceActive) backBtn.textContent = 'Родинний архів →';
       }
     }
@@ -4038,11 +4540,11 @@
       calculateRelationship, renderComparePortraits, addMemberNote,
       openInviteModal, closeInviteModal, copyInviteText,
       changeZoom, resetView, fitWholeTree, goToTreePage, openTreeFullscreen, closeTreeFullscreen, exportJSON, importJSON,
-      switchAuthTab, openAuthModal, closeAuthModal, handleAuth, handlePasswordReset, switchAccount, handleFamilyLogin, unlockFamilyEditing, logout,
+      openAuthModal, closeAuthModal, handleAuth, handlePasswordReset, logout,
       addGeneration, renameGeneration, deleteGeneration,
       openViewModal, closeViewModal, switchViewToEdit, openLightbox, closeLightbox,
       openMemberModal, closeMemberModal, removeMainPhoto,
-      deleteCurrentMember, removeGalleryItem
+      deleteCurrentMember, removeGalleryItem, renderTree
     });
   </script>
 </body>
