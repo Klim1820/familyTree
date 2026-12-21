@@ -1,0 +1,28 @@
+rules_version = '2';
+
+// Правила для «Родового Дерева». Публікація: Firebase Console → Firestore Database → Rules
+// (або `firebase deploy --only firestore:rules`).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Доступ лише власнику архіву, і лише до власного документа
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.uid == 'uKjCOLvPlDT6rzI1moKKW0Kau143';
+    }
+
+    match /familyTrees/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /photos/{memberId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Усе інше заборонено явно
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
